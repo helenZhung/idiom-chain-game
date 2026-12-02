@@ -186,6 +186,8 @@ input{font-family:inherit;outline:none}
   transition:.25s;min-width:0;
 }
 .answer-row input::placeholder{font-family:var(--sans);font-size:13px;letter-spacing:2px;color:rgba(247,241,227,.28)}
+.voice-tip{max-width:640px;margin:10px auto 0;text-align:center;font-size:12px;line-height:1.7;color:rgba(247,241,227,.4);letter-spacing:1px}
+.voice-tip b{color:var(--gold-2);font-weight:600}
 .answer-row input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(217,180,91,.12);background:rgba(247,241,227,.09)}
 .answer-row input.shake{animation:shake .45s;border-color:var(--red)}
 @keyframes shake{20%{transform:translateX(-9px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
@@ -362,6 +364,10 @@ input{font-family:inherit;outline:none}
 .badge-pop b{font-family:var(--serif);font-size:15px;display:block}
 .badge-pop small{font-size:10px;opacity:.7}
 
+/* 手机端对练说明（桌面隐藏） */
+.duel-note{display:none;max-width:640px;margin:16px auto 0;padding:12px 16px;border:1px solid var(--line);border-radius:12px;
+  background:rgba(217,180,91,.05);font-size:12px;line-height:1.8;color:rgba(247,241,227,.6);letter-spacing:.5px}
+.duel-note b{color:var(--gold-2)}
 @media(max-width:900px){
   .game-body{grid-template-columns:1fr}
   .sidebar{position:static;max-height:none}
@@ -369,6 +375,12 @@ input{font-family:inherit;outline:none}
   .hud-item b{font-size:16px}
   .brand{font-size:15px}
   .hud-item.timer{display:none}
+  /* 手机端：点难度即开局，隐藏大按钮，显示对练说明 */
+  #btnStart{display:none}
+  .duel-note{display:block}
+  .voice-tip{font-size:11px}
+  .start-wrap{padding:28px 0 40px}
+  .desc{font-size:13px}
 }
 </style>
 </head>
@@ -389,6 +401,9 @@ input{font-family:inherit;outline:none}
       <button class="diff-card" data-diff="hard" data-page-node-id="6ToO6Z5Gktyu6WFEYqmhGZ"><span class="diff-icon" data-page-node-id="zVLY728eyS3XRBb780C54t">难</span><b data-page-node-id="Fimx9C9wT15Msz0LI2NhK0">挑战</b><small data-page-node-id="m1ftHGXejVrCOSoiF0CENy">无提示 · 30秒</small></button>
     </div>
     <button class="btn-primary" id="btnStart" data-page-node-id="KWQSugjAQUaloPkot5mtJP">展卷开局</button>
+    <div class="duel-note" id="duelNote">
+      <b>🎙 手机对练模式</b>：选好难度就直接开局。系统出题后会自动开麦——你<b>对着手机说出成语</b>，系统会自动接龙并读出来，然后再次开麦等你接，像对练一样一直接下去。<br>若提示语音不可用，请点输入框调出键盘，用键盘上的 <b>🎤</b> 说话。
+    </div>
     <div class="start-stats" id="startStats" data-page-node-id="cYEIAKjSyXLexD3X6hBlAP"></div>
   </div>
 </section>
@@ -425,9 +440,10 @@ input{font-family:inherit;outline:none}
 
       <div class="answer-row" data-page-node-id="haX1ProTFkscJjcKtaUxDX">
         <input id="answer" maxlength="4" placeholder="输入或说出四字成语" autocomplete="off" spellcheck="false" data-page-node-id="TE1d5tUxE57iVuSKdNMRJb">
-        <button class="btn-mic" id="btnMic" title="点击说出成语（语音接龙）">🎤</button>
+        <button class="btn-mic" id="btnMic" title="点击说出成语；若提示不支持，请改用键盘上的麦克风图标">🎤</button>
         <button class="btn-primary small" id="btnSubmit" data-page-node-id="MX10wT4Ya4YxGQyUg7hA1M">接龙</button>
       </div>
+      <div class="voice-tip" id="voiceTip">手机语音输入：点输入框调出键盘，再按键盘上的 <b>🎤 麦克风</b> 说出成语即可（比上方按钮更稳定）</div>
 
       <div class="action-row" data-page-node-id="Ma2XV2SYtrJAForRrgheB3">
         <button class="btn-ghost" id="btnHint" data-page-node-id="6OvrwtRAoyXIHBzF1n8f63">提示 · 剩余 <span id="hintCount" data-page-node-id="nnEjej1f2oH48kXqNDUpCe">3</span></button>
@@ -1137,7 +1153,14 @@ const DIFF={
   hard:  {name:'挑战', hint:0,  time:30, score:3}
 };
 let G={diff:'normal',score:0,combo:0,maxCombo:0,roundCorrect:0,roundMistakes:0,
-       chain:[],current:null,hints:0,timer:null,timeLeft:0,running:false,round:1,isReview:false};
+       chain:[],current:null,hints:0,timer:null,timeLeft:0,running:false,round:1,isReview:false,
+       autoDuel:false,duelLock:false};
+
+/* 手机端检测：用于开启「人机对练」自动语音循环 */
+function isMobile(){
+  return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|Mobile/i.test(navigator.userAgent)
+         || (window.matchMedia&&window.matchMedia('(pointer:coarse)').matches&&window.innerWidth<900);
+}
 
 /* ============ DOM ============ */
 function $(id){return document.getElementById(id);}
@@ -1227,12 +1250,58 @@ function voiceSay(text,onend){
 function announceQuestion(){
   const w=G.current?G.current.word:'';
   if(!w)return;
-  voiceSay(w);
+  if(G.autoDuel){
+    G.duelLock=false;
+    let fired=false;
+    const open=function(){if(fired)return;fired=true;if(G.running&&!G.duelLock)autoListen();};
+    voiceSay(w,open);
+    setTimeout(open,2800); // 朗读回调不可靠时的兜底
+  }else{
+    voiceSay(w);
+  }
 }
 function feedbackVoice(text){voiceSay(text);}
 
+/* ===== 手机端「人机对练」自动语音循环 ===== */
+function autoListen(){
+  if(!G.autoDuel||!G.running||G.duelLock||listening)return;
+  if(!S.voiceOn)return;
+  if(!srSupported()||inWeChat()){guideKeyboardVoice();return;}
+  startListening();
+}
+/* 玩家接龙后，系统自动接一个词：关麦 → 朗读 → 读完自动开麦 */
+function systemTurn(){
+  if(!G.autoDuel||!G.running)return;
+  stopListening();
+  const next=candidates(G.current);
+  if(!next.length){G.duelLock=false;return;}
+  // 优先挑还有后继的词，避免系统接出死胡同
+  const alive=next.filter(function(x){return candidates(x).length>0;});
+  const pool=alive.length?alive:next;
+  const sd=pool[Math.floor(Math.random()*pool.length)];
+  G.chain.push(sd.word);G.current=sd;
+  renderChain();renderCurrent();
+  setFeedback('系统接：'+sd.word,'ok');
+  G.duelLock=true;
+  save();
+  let fired=false;
+  const reopen=function(){
+    if(fired)return;fired=true;
+    G.duelLock=false;
+    if(G.autoDuel&&G.running)autoListen();
+  };
+  voiceSay(sd.word,reopen);
+  setTimeout(reopen,2800);
+}
+
 function srSupported(){
   return !!(window.SpeechRecognition||window.webkitSpeechRecognition);
+}
+/* 微信内置浏览器：网页语音识别必定被拦，直接引导用系统键盘语音 */
+function inWeChat(){return /MicroMessenger/i.test(navigator.userAgent);}
+function guideKeyboardVoice(){
+  setFeedback('请用键盘语音输入：点下方输入框 → 按键盘上的 🎤 → 说出成语','err');
+  $('answer').focus();
 }
 function stopListening(){
   listening=false;
@@ -1243,7 +1312,8 @@ function stopListening(){
 function startListening(){
   if(!G.running)return;
   if(!S.voiceOn){toast('请先开启语音');return;}
-  if(!srSupported()){toast('当前浏览器不支持语音识别，请用 Chrome 或 Edge 浏览器');return;}
+  if(!srSupported()){guideKeyboardVoice();return;}
+  if(inWeChat()){guideKeyboardVoice();return;}
   if(listening){stopListening();return;}
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   try{
@@ -1265,15 +1335,29 @@ function startListening(){
         if(t.length>raw.length)raw=t;
       }
       stopListening();
-      if(raw.length<4){feedbackVoice('没听清，请再说一遍');setFeedback('没听清，请再说一遍','err');return;}
+      if(raw.length<4){
+        setFeedback('没听清，请再说一遍','err');
+        if(G.autoDuel){feedbackVoice('没听清，请再说一遍');setTimeout(autoListen,900);}
+        else feedbackVoice('没听清，请再说一遍');
+        return;
+      }
       $('answer').value=raw;
       submit();
     };
     recognition.onerror=function(e){
       stopListening();
-      if(e.error==='no-speech'){feedbackVoice('没有听到声音，请再说一遍');setFeedback('没有听到声音','err');}
-      else if(e.error==='not-allowed'){toast('麦克风权限被拒绝，请在浏览器设置里允许');}
-      else if(e.error!=='aborted'){toast('语音识别出错：'+e.error);}
+      if(e.error==='no-speech'){
+        setFeedback('没有听到声音，请再说一遍','err');
+        if(G.autoDuel){feedbackVoice('没有听到声音，请再说一遍');setTimeout(autoListen,900);}
+        else feedbackVoice('没有听到声音，请再说一遍');
+      }
+      else if(e.error==='not-allowed'){setFeedback('麦克风权限被拒绝，请在浏览器设置里允许后重试','err');toast('请允许麦克风权限');}
+      else if(e.error==='service-not-allowed'){
+        setFeedback('这个浏览器用不了网页语音识别。请点输入框调出键盘，按键盘上的 🎤 说话，或直接打字','err');
+        $('answer').focus();
+      }
+      else if(e.error==='network'){setFeedback('语音识别需要联网，请检查网络，或改用键盘输入','err');}
+      else if(e.error!=='aborted'){setFeedback('语音识别暂不可用，请点输入框用键盘输入成语','err');$('answer').focus();}
     };
     recognition.onend=function(){
       if(listening){listening=false;$('btnMic').classList.remove('listening');$('btnMic').textContent='🎤';}
@@ -1362,11 +1446,12 @@ function startRound(first){
   $('feedback').textContent='';
   $('feedback').className='feedback';
   $('answer').value='';
-  $('answer').focus();
+  if(!G.autoDuel)$('answer').focus();
   announceQuestion();
 }
 function newGame(){
   G.score=0;G.combo=0;G.maxCombo=0;G.roundCorrect=0;G.roundMistakes=0;
+  G.autoDuel=isMobile();G.duelLock=false;
   G.round=1;G.running=true;G.diff=$('difficulty').querySelector('.active').dataset.diff;
   G.hints=DIFF[G.diff].hint;
   $('hudScore').textContent='0';$('hudCombo').textContent='0';$('hudRound').textContent='0';
@@ -1429,7 +1514,17 @@ function onSuccess(d){
   G.chain.push(d.word);G.current=d;
   renderChain();renderCurrent();
   setFeedback('接得好！+'+gain+' 分'+(G.combo>=3?' · '+G.combo+' 连击':''),'ok');
-  feedbackVoice(d.word);
+  if(G.autoDuel){
+    // 对练：关麦 → 读玩家词 → 系统自动接词 → 再开麦
+    stopListening();
+    G.duelLock=true;
+    let fired=false;
+    const go=function(){if(fired)return;fired=true;systemTurn();};
+    voiceSay(d.word,go);
+    setTimeout(go,2600);
+  }else{
+    feedbackVoice(d.word);
+  }
   if(G.isReview){addNote(d.word,true);G.isReview=false;}
   const next=candidates(d);
   if(!next.length){
@@ -1445,7 +1540,8 @@ function onSuccess(d){
     resetTimer();
   }
   save();checkMedals();renderSidebar();
-  $('answer').value='';$('answer').focus();
+  $('answer').value='';
+  if(!G.autoDuel)$('answer').focus();
 }
 function onFail(reason){
   G.combo=0;G.roundMistakes++;
@@ -1459,6 +1555,9 @@ function onFail(reason){
   renderSidebar();save();
   if(reason==='timeout'){
     setTimeout(function(){toast('古语云：温故而知新。错的成语会按 1·2·4·7·15·21 天重复出现');nextRound();},750);
+  }else if(G.autoDuel){
+    // 对练：答错后提示说完，自动重新开麦让玩家再试
+    setTimeout(autoListen,1400);
   }
 }
 function nextRound(){
@@ -1568,7 +1667,7 @@ function toast(msg){
 
 /* ============ 结束 ============ */
 function endGame(){
-  G.running=false;clearInterval(G.timer);stopSpeak();stopListening();
+  G.running=false;G.autoDuel=false;G.duelLock=false;clearInterval(G.timer);stopSpeak();stopListening();
   if(window.speechSynthesis)window.speechSynthesis.cancel();
   S.games++;
   if(G.score>S.bestScore)S.bestScore=G.score;
@@ -1593,6 +1692,8 @@ $('difficulty').addEventListener('click',function(e){
   const card=e.target.closest('.diff-card');if(!card)return;
   this.querySelectorAll('.diff-card').forEach(function(c){c.classList.remove('active');});
   card.classList.add('active');
+  // 手机端：点难度即开局，无需再按「展卷开局」
+  if(isMobile()){setTimeout(newGame,180);}
 });
 $('btnStart').addEventListener('click',newGame);
 $('btnSubmit').addEventListener('click',submit);
