@@ -1,0 +1,1662 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-page-node-id="DsPaJRbQeFcLp9TOLH1Qj5">
+<head data-page-node-id="I1mzEuxXhqu9A5mUVMRyHx">
+<meta charset="UTF-8" data-page-node-id="7uj8CpID8XonudnwmEsHXW">
+<meta name="viewport" content="width=device-width, initial-scale=1.0" data-page-node-id="XTKp1PFAl0HU65uctbE2Y0">
+<title>成语接龙 · 一词一世界</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700;900&display=swap');
+
+:root{
+  --ink:#111b2e;
+  --ink-2:#1b2a45;
+  --ink-3:#263a5c;
+  --gold:#d9b45b;
+  --gold-2:#f2d98f;
+  --gold-3:#a8813a;
+  --paper:#f7f1e3;
+  --paper-2:#ece0c7;
+  --red:#b4483e;
+  --jade:#5fa08c;
+  --line:rgba(217,180,91,.28);
+  --serif:'Noto Serif SC','Songti SC','STSong','SimSun',serif;
+  --sans:-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:var(--sans);
+  background:var(--ink);
+  color:var(--paper);
+  overflow:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+button{font-family:inherit;cursor:pointer;border:none;outline:none;background:none;color:inherit}
+input{font-family:inherit;outline:none}
+
+/* ---------- 背景 ---------- */
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.bg-grad{
+  position:fixed;inset:0;z-index:-1;
+  background:
+    radial-gradient(1100px 700px at 12% 8%,rgba(45,74,120,.42),transparent 62%),
+    radial-gradient(900px 700px at 92% 88%,rgba(120,84,42,.20),transparent 60%),
+    linear-gradient(155deg,#0d1526 0%,#14213a 45%,#0f192d 100%);
+}
+.bg-grad::after{
+  content:'';position:absolute;inset:0;opacity:.16;
+  background-image:repeating-linear-gradient(0deg,transparent 0 3px,rgba(217,180,91,.05) 3px 4px);
+  mix-blend-mode:overlay;
+}
+
+/* ---------- 屏幕切换 ---------- */
+.screen{position:fixed;inset:0;z-index:2;display:none;overflow:auto}
+.screen.show{display:block;animation:fadeIn .5s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* ---------- 开始界面 ---------- */
+#start{display:none;place-items:center}
+#start.show{display:grid}
+.start-wrap{width:min(880px,92vw);text-align:center;padding:40px 0 60px;position:relative}
+.seal{
+  width:76px;height:76px;margin:0 auto 26px;border:2px solid var(--red);
+  border-radius:10px;color:#e5736a;font-family:var(--serif);font-weight:700;
+  font-size:25px;line-height:34px;display:grid;place-content:center;
+  transform:rotate(-6deg);box-shadow:0 0 30px rgba(180,72,62,.18);
+  letter-spacing:2px;
+}
+.title{
+  font-family:var(--serif);font-weight:900;font-size:clamp(56px,9vw,104px);
+  line-height:1.1;letter-spacing:14px;text-indent:14px;
+  background:linear-gradient(180deg,#fff5d8 0%,var(--gold-2) 38%,var(--gold-3) 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 6px 24px rgba(217,180,91,.25));
+}
+.subtitle{
+  font-family:var(--serif);font-size:clamp(15px,2.2vw,21px);
+  letter-spacing:8px;color:var(--gold-2);opacity:.88;margin-top:14px;text-indent:8px;
+}
+.desc{font-size:13px;color:rgba(247,241,227,.5);letter-spacing:1px;margin-top:18px;line-height:1.9}
+.difficulty{display:flex;gap:16px;justify-content:center;margin:44px 0 34px;flex-wrap:wrap}
+.diff-card{
+  width:186px;padding:20px 12px 18px;border:1px solid var(--line);
+  border-radius:16px;background:rgba(255,255,255,.035);
+  display:flex;flex-direction:column;align-items:center;gap:7px;
+  transition:.3s cubic-bezier(.2,.8,.2,1);backdrop-filter:blur(8px);
+}
+.diff-card:hover{transform:translateY(-4px);border-color:rgba(217,180,91,.6);background:rgba(217,180,91,.08)}
+.diff-card.active{
+  border-color:var(--gold);background:linear-gradient(160deg,rgba(217,180,91,.18),rgba(217,180,91,.05));
+  box-shadow:0 10px 36px rgba(217,180,91,.14),inset 0 0 0 1px rgba(217,180,91,.2);
+}
+.diff-icon{
+  font-family:var(--serif);font-size:30px;font-weight:700;color:var(--gold-2);
+  width:46px;height:46px;border:1px solid var(--line);border-radius:50%;
+  display:grid;place-content:center;margin-bottom:4px;
+}
+.diff-card b{font-family:var(--serif);font-size:17px;letter-spacing:3px}
+.diff-card small{font-size:11px;color:rgba(247,241,227,.45);letter-spacing:.5px}
+
+.btn-primary{
+  padding:15px 52px;border-radius:999px;font-family:var(--serif);
+  font-size:19px;font-weight:700;letter-spacing:5px;text-indent:5px;color:#2a1f0c;
+  background:linear-gradient(135deg,#f6df9c 0%,var(--gold) 48%,#c79b42 100%);
+  box-shadow:0 10px 30px rgba(217,180,91,.3),inset 0 1px 0 rgba(255,255,255,.6);
+  transition:.25s;position:relative;overflow:hidden;
+}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 14px 40px rgba(217,180,91,.45)}
+.btn-primary:active{transform:translateY(0)}
+.btn-primary.small{padding:13px 26px;font-size:15px;letter-spacing:3px;text-indent:3px}
+.start-stats{margin-top:32px;font-size:12px;color:rgba(247,241,227,.38);letter-spacing:1px;line-height:2}
+.start-stats b{color:var(--gold-2);font-weight:600}
+
+/* ---------- 顶栏 ---------- */
+.topbar{
+  height:70px;display:flex;align-items:center;gap:18px;padding:0 clamp(16px,3vw,38px);
+  border-bottom:1px solid var(--line);background:rgba(11,19,34,.58);backdrop-filter:blur(16px);
+  position:sticky;top:0;z-index:20;
+}
+.icon-btn{
+  width:38px;height:38px;border:1px solid var(--line);border-radius:10px;
+  display:grid;place-content:center;font-size:20px;color:var(--gold-2);transition:.2s;
+}
+.icon-btn:hover{background:rgba(217,180,91,.12)}
+.brand{font-family:var(--serif);font-size:19px;font-weight:700;letter-spacing:4px;color:var(--paper);white-space:nowrap}
+.brand span{font-size:10px;letter-spacing:1px;color:var(--gold-2);border:1px solid var(--line);border-radius:20px;padding:3px 8px;margin-left:8px;vertical-align:middle}
+.hud{display:flex;gap:clamp(10px,2vw,28px);margin-left:auto;align-items:center}
+.hud-item{text-align:center;min-width:52px}
+.hud-label{display:block;font-size:10px;letter-spacing:2px;color:rgba(247,241,227,.4);margin-bottom:3px}
+.hud-item b{font-family:var(--serif);font-size:20px;color:var(--gold-2);font-weight:600;transition:.2s}
+.hud-item b.bump{animation:bump .45s ease}
+@keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.45);color:#fff}100%{transform:scale(1)}}
+.hud-item.timer b{color:#e8a08c}
+.hud-item.timer.urgent b{color:#ff6b5a;animation:pulse .7s infinite}
+@keyframes pulse{50%{opacity:.45}}
+
+/* ---------- 游戏主体 ---------- */
+.game-body{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:22px;padding:26px clamp(16px,3vw,38px) 40px;max-width:1560px;margin:0 auto}
+.stage{min-width:0;display:flex;flex-direction:column;gap:20px}
+.scroll-head{display:flex;align-items:center;justify-content:space-between}
+.section-title{font-family:var(--serif);font-size:15px;letter-spacing:4px;color:var(--gold-2)}
+.section-title::before{content:'';display:inline-block;width:4px;height:15px;background:var(--gold);border-radius:2px;margin-right:10px;vertical-align:-2px}
+.round-tag{font-size:11px;letter-spacing:2px;color:rgba(247,241,227,.4);border:1px solid var(--line);padding:5px 12px;border-radius:20px}
+
+.chain{
+  min-height:112px;display:flex;align-items:center;gap:8px;overflow-x:auto;
+  padding:16px;border:1px solid var(--line);border-radius:18px;
+  background:linear-gradient(135deg,rgba(247,241,227,.07),rgba(247,241,227,.02));
+  position:relative;
+}
+.chain::-webkit-scrollbar{height:5px}
+.chain::-webkit-scrollbar-thumb{background:var(--line);border-radius:5px}
+.chain-empty{font-family:var(--serif);font-size:14px;color:rgba(247,241,227,.3);letter-spacing:2px;padding:20px}
+.chain-node{
+  flex:0 0 auto;font-family:var(--serif);font-size:18px;font-weight:600;
+  padding:13px 15px;border-radius:12px;border:1px solid var(--line);
+  background:rgba(255,255,255,.05);color:rgba(247,241,227,.72);
+  letter-spacing:3px;animation:nodeIn .45s cubic-bezier(.2,.9,.3,1.3) both;position:relative;
+}
+.chain-node.latest{
+  border-color:var(--gold);color:#2a1f0c;
+  background:linear-gradient(135deg,#f6df9c,var(--gold));
+  box-shadow:0 6px 22px rgba(217,180,91,.28);
+}
+.chain-node.review{border-color:var(--jade);box-shadow:0 0 0 1px var(--jade) inset}
+.chain-node.review::after{content:'复';position:absolute;top:-8px;right:-6px;font-size:9px;background:var(--jade);color:#0d1a18;border-radius:50%;width:17px;height:17px;display:grid;place-content:center}
+@keyframes nodeIn{from{opacity:0;transform:scale(.6) translateX(-14px)}to{opacity:1;transform:none}}
+.chain-arrow{color:var(--gold-3);font-size:16px;flex:0 0 auto;opacity:.6}
+
+.prompt{text-align:center;padding:8px 0 2px}
+.prompt-label{font-family:var(--serif);font-size:13px;letter-spacing:4px;color:rgba(247,241,227,.5)}
+.prompt-char{
+  font-family:var(--serif);font-weight:900;font-size:clamp(72px,12vw,116px);line-height:1.2;
+  background:linear-gradient(180deg,#fff6da,var(--gold-2) 45%,var(--gold-3));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 8px 30px rgba(217,180,91,.3));
+  animation:breathe 3.2s ease-in-out infinite;
+}
+@keyframes breathe{50%{filter:drop-shadow(0 10px 44px rgba(217,180,91,.55));transform:translateY(-4px)}}
+.prompt-hint{font-size:12px;color:rgba(247,241,227,.42);letter-spacing:2px}
+
+.answer-row{display:flex;gap:12px;max-width:640px;margin:0 auto;width:100%}
+.answer-row input{
+  flex:1;height:60px;border-radius:14px;border:1px solid var(--line);
+  background:rgba(247,241,227,.06);color:var(--paper);
+  font-family:var(--serif);font-size:26px;letter-spacing:8px;text-align:center;
+  transition:.25s;min-width:0;
+}
+.answer-row input::placeholder{font-family:var(--sans);font-size:13px;letter-spacing:2px;color:rgba(247,241,227,.28)}
+.answer-row input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(217,180,91,.12);background:rgba(247,241,227,.09)}
+.answer-row input.shake{animation:shake .45s;border-color:var(--red)}
+@keyframes shake{20%{transform:translateX(-9px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
+.btn-mic{
+  flex:0 0 60px;height:60px;border-radius:14px;border:1px solid var(--line);
+  background:rgba(217,180,91,.06);color:var(--gold-2);font-size:24px;transition:.2s;
+  display:flex;align-items:center;justify-content:center;
+}
+.btn-mic:hover{border-color:var(--gold);background:rgba(217,180,91,.14)}
+.btn-mic.listening{border-color:var(--gold);background:rgba(217,180,91,.2);animation:micpulse 1s infinite}
+@keyframes micpulse{50%{box-shadow:0 0 0 6px rgba(217,180,91,.12);transform:scale(1.05)}}
+.voice-toggle{
+  padding:9px 16px;border:1px solid var(--line);border-radius:999px;
+  font-size:12px;letter-spacing:1px;color:rgba(247,241,227,.65);transition:.2s;white-space:nowrap;
+}
+.voice-toggle:hover{border-color:var(--gold);color:var(--gold-2)}
+.voice-toggle.off{opacity:.5}
+.btn-repeat{
+  margin-top:10px;padding:6px 16px;border:1px solid var(--line);border-radius:999px;
+  font-size:12px;letter-spacing:1px;color:rgba(247,241,227,.55);transition:.2s;
+}
+.btn-repeat:hover{border-color:var(--gold);color:var(--gold-2)}
+.btn-primary.small:disabled{opacity:.45;cursor:not-allowed}
+.action-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.btn-ghost{
+  padding:9px 18px;border:1px solid var(--line);border-radius:999px;
+  font-size:12px;letter-spacing:1px;color:rgba(247,241,227,.65);transition:.2s;
+}
+.btn-ghost:hover{border-color:var(--gold);color:var(--gold-2);background:rgba(217,180,91,.08)}
+.btn-ghost span{color:var(--gold-2);font-weight:700}
+.btn-ghost:disabled{opacity:.35;cursor:not-allowed}
+
+.feedback{min-height:26px;text-align:center;font-family:var(--serif);font-size:15px;letter-spacing:2px;color:var(--gold-2)}
+.feedback.err{color:#e58b7d}
+.feedback.pop{animation:popIn .4s ease}
+@keyframes popIn{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:none}}
+
+.current-card{
+  display:flex;align-items:center;gap:18px;padding:16px 20px;border-radius:16px;
+  border:1px solid var(--line);background:linear-gradient(100deg,rgba(217,180,91,.09),rgba(247,241,227,.02));
+}
+.cc-left{display:flex;flex-direction:column;gap:4px;flex:0 0 auto}
+.cc-left b{font-family:var(--serif);font-size:22px;letter-spacing:4px;color:var(--gold-2)}
+.cc-left span{font-size:11px;color:rgba(247,241,227,.4);letter-spacing:1px}
+.cc-mid{font-size:12px;line-height:1.8;color:rgba(247,241,227,.6);flex:1;border-left:1px solid var(--line);padding-left:18px}
+.btn-story{
+  flex:0 0 auto;padding:10px 18px;border-radius:10px;font-family:var(--serif);
+  font-size:13px;letter-spacing:2px;color:#2a1f0c;
+  background:linear-gradient(135deg,#f2d98f,var(--gold));transition:.2s;
+}
+.btn-story:hover{filter:brightness(1.12);transform:translateY(-1px)}
+
+/* ---------- 侧栏 ---------- */
+.sidebar{
+  border:1px solid var(--line);border-radius:18px;background:rgba(9,16,29,.5);
+  backdrop-filter:blur(12px);display:flex;flex-direction:column;overflow:hidden;
+  max-height:calc(100vh - 130px);position:sticky;top:96px;
+}
+.tabs{display:flex;border-bottom:1px solid var(--line)}
+.tab{flex:1;padding:14px 0;font-family:var(--serif);font-size:14px;letter-spacing:2px;color:rgba(247,241,227,.45);transition:.2s;position:relative}
+.tab.active{color:var(--gold-2)}
+.tab.active::after{content:'';position:absolute;bottom:-1px;left:22%;right:22%;height:2px;background:var(--gold);border-radius:2px}
+.tab-content{padding:18px;overflow-y:auto;flex:1}
+.tab-content::-webkit-scrollbar{width:5px}
+.tab-content::-webkit-scrollbar-thumb{background:var(--line);border-radius:5px}
+
+.medal-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.medal{text-align:center;opacity:.32;filter:grayscale(1);transition:.3s}
+.medal.got{opacity:1;filter:none;animation:medalIn .6s ease both}
+@keyframes medalIn{from{transform:scale(.4) rotate(-30deg)}to{transform:none}}
+.medal-badge{
+  width:56px;height:56px;margin:0 auto 7px;border-radius:50%;
+  background:linear-gradient(145deg,#f6df9c,var(--gold-3));
+  border:2px solid rgba(255,255,255,.35);display:grid;place-content:center;
+  font-family:var(--serif);font-size:24px;font-weight:700;color:#3b2b0e;
+  box-shadow:0 5px 18px rgba(217,180,91,.28);position:relative;
+}
+.medal.got .medal-badge::after{content:'';position:absolute;inset:-5px;border:1px dashed rgba(217,180,91,.5);border-radius:50%}
+.medal b{display:block;font-family:var(--serif);font-size:11px;letter-spacing:1px;color:var(--paper)}
+.medal small{display:block;font-size:9px;color:rgba(247,241,227,.4);margin-top:3px;line-height:1.4}
+
+.note-item{
+  padding:12px;border:1px solid var(--line);border-radius:12px;margin-bottom:10px;
+  background:rgba(247,241,227,.03);position:relative;overflow:hidden;
+}
+.note-item.due{border-color:var(--jade);background:rgba(95,160,140,.09)}
+.note-top{display:flex;justify-content:space-between;align-items:center}
+.note-top b{font-family:var(--serif);font-size:16px;letter-spacing:2px;color:var(--paper)}
+.note-stage{font-size:9px;letter-spacing:1px;padding:3px 7px;border-radius:10px;background:rgba(217,180,91,.16);color:var(--gold-2)}
+.note-item.due .note-stage{background:var(--jade);color:#0d1a18}
+.note-meta{font-size:10px;color:rgba(247,241,227,.42);margin-top:7px;line-height:1.7}
+.note-bar{height:3px;background:rgba(255,255,255,.08);border-radius:3px;margin-top:9px;overflow:hidden}
+.note-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--jade),var(--gold));border-radius:3px}
+.empty-note{text-align:center;padding:40px 10px;color:rgba(247,241,227,.35);font-family:var(--serif);font-size:13px;line-height:2}
+
+.stat-row{display:flex;justify-content:space-between;align-items:center;padding:13px 4px;border-bottom:1px dashed var(--line)}
+.stat-row span{font-size:12px;color:rgba(247,241,227,.55);letter-spacing:1px}
+.stat-row b{font-family:var(--serif);font-size:18px;color:var(--gold-2)}
+.stat-tip{margin-top:18px;padding:14px;border-radius:12px;background:rgba(95,160,140,.08);border:1px solid rgba(95,160,140,.25);font-size:11px;line-height:1.9;color:rgba(247,241,227,.6)}
+
+/* ---------- 故事抽屉 ---------- */
+.drawer-mask,.modal-mask{position:fixed;inset:0;background:rgba(5,10,20,.72);backdrop-filter:blur(5px);z-index:40;opacity:0;pointer-events:none;transition:.3s}
+.drawer-mask.show,.modal-mask.show{opacity:1;pointer-events:auto}
+.drawer{
+  position:fixed;top:0;right:0;bottom:0;width:min(520px,94vw);z-index:41;
+  background:linear-gradient(160deg,#f9f3e6,#ece0c7);color:#2c2417;
+  transform:translateX(100%);transition:.42s cubic-bezier(.2,.85,.25,1);
+  display:flex;flex-direction:column;box-shadow:-20px 0 60px rgba(0,0,0,.4);
+}
+.drawer.show{transform:none}
+.drawer-head{padding:30px 34px 20px;border-bottom:1px solid rgba(120,90,40,.22);position:relative}
+.drawer-close{position:absolute;top:22px;right:26px;font-size:24px;color:#8a6c38;line-height:1}
+.drawer-label{font-size:11px;letter-spacing:5px;color:#a8813a;font-family:var(--serif)}
+.drawer-word{font-family:var(--serif);font-size:48px;font-weight:900;letter-spacing:8px;margin:12px 0 4px;color:#2c2417}
+.drawer-py{font-size:13px;color:#9a7a48;letter-spacing:2px}
+.drawer-body{padding:24px 34px;overflow-y:auto;flex:1}
+.drawer-body::-webkit-scrollbar{width:5px}
+.drawer-body::-webkit-scrollbar-thumb{background:rgba(120,90,40,.25);border-radius:5px}
+.d-section{margin-bottom:24px}
+.d-section h4{font-family:var(--serif);font-size:13px;letter-spacing:3px;color:#a8813a;margin-bottom:10px;padding-left:10px;border-left:3px solid var(--gold)}
+.d-section p{font-family:var(--serif);font-size:15px;line-height:2.1;color:#3d3220;letter-spacing:1px}
+.d-section p.story-text{font-size:16px;line-height:2.3;text-indent:2em;color:#2c2417}
+.d-source{font-size:11px;color:#9a7a48;font-style:italic}
+.drawer-foot{padding:18px 34px 28px;border-top:1px solid rgba(120,90,40,.22);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.btn-speak{
+  padding:12px 26px;border-radius:999px;font-family:var(--serif);font-size:15px;letter-spacing:2px;
+  color:#fff5d8;background:linear-gradient(135deg,#a8813a,#7d5c26);transition:.2s;
+}
+.btn-speak:hover{filter:brightness(1.12)}
+.btn-speak.speaking{background:linear-gradient(135deg,#b4483e,#8c3229);animation:pulse 1.2s infinite}
+.rate-ctrl{display:flex;align-items:center;gap:6px;font-size:11px;color:#8a6c38}
+.rate-ctrl button{width:28px;height:28px;border:1px solid rgba(120,90,40,.3);border-radius:8px;font-size:12px;color:#7d5c26}
+.rate-ctrl button:hover{background:rgba(168,129,58,.12)}
+
+/* ---------- 结束弹窗 ---------- */
+.modal{
+  width:min(520px,92vw);border-radius:22px;padding:36px;text-align:center;
+  background:linear-gradient(155deg,#f9f3e6,#e9dcc0);color:#2c2417;
+  box-shadow:0 30px 90px rgba(0,0,0,.5);position:absolute;top:50%;left:50%;
+  transform:translate(-50%,-46%) scale(.94);opacity:0;transition:.35s;
+}
+.modal-mask.show .modal{transform:translate(-50%,-50%) scale(1);opacity:1}
+.modal h2{font-family:var(--serif);font-size:30px;letter-spacing:6px;color:#7d5c26;margin-bottom:6px}
+.modal .m-sub{font-size:12px;color:#9a7a48;letter-spacing:2px;margin-bottom:26px}
+.result-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:22px}
+.result-cell{padding:14px 6px;border-radius:12px;background:rgba(168,129,58,.09);border:1px solid rgba(168,129,58,.2)}
+.result-cell b{display:block;font-family:var(--serif);font-size:26px;color:#7d5c26}
+.result-cell span{font-size:11px;color:#9a7a48}
+.new-medals{font-size:12px;color:#7d5c26;line-height:2;margin-bottom:24px;min-height:20px}
+.modal-actions{display:flex;gap:12px;justify-content:center}
+.modal-actions button{
+  padding:12px 26px;border-radius:999px;font-family:var(--serif);font-size:14px;letter-spacing:2px;transition:.2s;
+}
+.btn-gold{color:#fff5d8;background:linear-gradient(135deg,#a8813a,#7d5c26)}
+.btn-line{border:1px solid rgba(120,90,40,.35);color:#7d5c26}
+
+.toast{
+  position:fixed;left:50%;bottom:40px;transform:translate(-50%,20px);z-index:60;
+  padding:12px 24px;border-radius:999px;background:rgba(9,16,29,.94);
+  border:1px solid var(--gold);color:var(--gold-2);font-size:13px;letter-spacing:1px;
+  opacity:0;pointer-events:none;transition:.3s;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* 勋章解锁飘窗 */
+.badge-pop{
+  position:fixed;right:26px;bottom:26px;z-index:55;display:flex;align-items:center;gap:12px;
+  padding:14px 20px;border-radius:14px;border:1px solid var(--gold);
+  background:linear-gradient(135deg,#f6df9c,var(--gold));color:#3b2b0e;
+  box-shadow:0 12px 40px rgba(0,0,0,.4);transform:translateX(130%);transition:.45s cubic-bezier(.2,.9,.3,1.2);
+}
+.badge-pop.show{transform:none}
+.badge-pop .bp-icon{font-family:var(--serif);font-size:28px;font-weight:700}
+.badge-pop b{font-family:var(--serif);font-size:15px;display:block}
+.badge-pop small{font-size:10px;opacity:.7}
+
+@media(max-width:900px){
+  .game-body{grid-template-columns:1fr}
+  .sidebar{position:static;max-height:none}
+  .hud{gap:10px}
+  .hud-item b{font-size:16px}
+  .brand{font-size:15px}
+  .hud-item.timer{display:none}
+}
+</style>
+</head>
+<body data-page-node-id="tuMkWrexW2H03CJcJghwdG">
+<div class="bg-grad" data-page-node-id="471unlVrrymSzqKrFIkhXn"></div>
+<canvas id="bg" data-page-node-id="8FV3yrmCoIPkoE6TnhZtZT"></canvas>
+
+<!-- ============ 开始界面 ============ -->
+<section id="start" class="screen show" data-page-node-id="ZrAMYZ8zvzdrGx9FVjKLCe">
+  <div class="start-wrap" data-page-node-id="iu0DUSsafWmFIjxr2QitYr">
+    <div class="seal" data-page-node-id="Fa7gaoDjuBDoACJ6u0qUan">成<br data-page-node-id="hjaSp5AXBbOuCz7F3QKSCm">语</div>
+    <h1 class="title" data-page-node-id="GLNkHI459VEcZWVj8ZaZ6A">成语接龙</h1>
+    <p class="subtitle" data-page-node-id="gLxAprFzbxEk93Yqw3NUaN">一词一世界 · 一接一千年</p>
+    <p class="desc" data-page-node-id="GTbHob5W15TI45MOF7ZpKH">每一个成语，都藏着一段岁月。<br data-page-node-id="fnIdvTGCvOXG7z5Vwq7bDC">接住它，听它讲故事，再把它牢牢记在心里。</p>
+    <div class="difficulty" id="difficulty" data-page-node-id="2EnKVZPQbequlXDZElGwjt">
+      <button class="diff-card" data-diff="easy" data-page-node-id="KpP9pVK83exUFbzzpWJDEK"><span class="diff-icon" data-page-node-id="FvTSSrEg6MNncvGCEkThmD">易</span><b data-page-node-id="0AtqYqcm1njLN1IIcNBtko">初识</b><small data-page-node-id="tJBltvbc7spfckhrOWQNoB">提示充足 · 不限时</small></button>
+      <button class="diff-card active" data-diff="normal" data-page-node-id="wWQwOaMzvFv0PPHRMqVB3T"><span class="diff-icon" data-page-node-id="XbjHlMbKS5y9zBG2uVVubI">雅</span><b data-page-node-id="dLwcrVhXVusbq2ADHVHGnx">进阶</b><small data-page-node-id="n7Mq4TeqAQeqloT3nT29Qj">适度提示 · 60秒</small></button>
+      <button class="diff-card" data-diff="hard" data-page-node-id="6ToO6Z5Gktyu6WFEYqmhGZ"><span class="diff-icon" data-page-node-id="zVLY728eyS3XRBb780C54t">难</span><b data-page-node-id="Fimx9C9wT15Msz0LI2NhK0">挑战</b><small data-page-node-id="m1ftHGXejVrCOSoiF0CENy">无提示 · 30秒</small></button>
+    </div>
+    <button class="btn-primary" id="btnStart" data-page-node-id="KWQSugjAQUaloPkot5mtJP">展卷开局</button>
+    <div class="start-stats" id="startStats" data-page-node-id="cYEIAKjSyXLexD3X6hBlAP"></div>
+  </div>
+</section>
+
+<!-- ============ 游戏界面 ============ -->
+<section id="game" class="screen" data-page-node-id="qjcPmtiPM8QbIx3AHVuw9O">
+  <header class="topbar" data-page-node-id="o3GvnCiOedMOM4RmEnCV1I">
+    <button class="icon-btn" id="btnHome" title="返回首页" data-page-node-id="VmduDTOuNCymWuxU7YkVdg">⌂</button>
+    <div class="brand" data-page-node-id="ohCUZV7ZWbWX26gzwBAriO">成语接龙 <span id="diffTag" data-page-node-id="4fkzaBCl8emKyZr6JEi6mF">进阶</span></div>
+    <div class="hud" data-page-node-id="MWi0gvECC0coQLs8OrmJno">
+      <div class="hud-item" data-page-node-id="9gNh2x9BMByzSJIFS6tjLH"><span class="hud-label" data-page-node-id="d1M8mrhIEh1bqPvWgeGDvz">积分</span><b id="hudScore" data-page-node-id="D6nznCEWnpfACklxTUAbqX">0</b></div>
+      <div class="hud-item" data-page-node-id="gsmJKqG0ZtITB6mhoA1uxU"><span class="hud-label" data-page-node-id="GK1BvIi5LMKmpbVjf8v1aI">连击</span><b id="hudCombo" data-page-node-id="CqqaPSIbBAkch8vRfGkZCG">0</b></div>
+      <div class="hud-item" data-page-node-id="eo0DoS1ny5kCIh0HetQvi2"><span class="hud-label" data-page-node-id="1GJraXuj70q9I38RdFMzHB">本局</span><b id="hudRound" data-page-node-id="LGGjg7wa7rttNfZDGZYVai">0</b></div>
+      <div class="hud-item timer" id="timerBox" data-page-node-id="dQPPKsYEdOHDlMHpM2B7K2"><span class="hud-label" data-page-node-id="VARlLhZu78VlTPp6ZERDpU">剩余</span><b id="hudTimer" data-page-node-id="cNxuFBUOjTCaDd7nnd2dtz">--</b></div>
+    </div>
+    <button class="icon-btn" id="btnSound" title="音效开关" data-page-node-id="U1FE1FDIPYLvN9UP8AUkOl">♪</button>
+  </header>
+
+  <div class="game-body" data-page-node-id="A2Ug8Qv9o3lH9BtcKc3Xy6">
+    <main class="stage" data-page-node-id="quZa2SGKWxigMjOBFYJ0dW">
+      <div class="scroll-head" data-page-node-id="t7pTwCdvEAXCxKKt6UIAkF">
+        <span class="section-title" data-page-node-id="rzsPWgMwYNCpdhEBDhI4vC">接龙长卷</span>
+        <span class="round-tag" id="roundTag" data-page-node-id="ylS8VPlOz0e6b8cLsikoW9">第 1 轮</span>
+      </div>
+
+      <div class="chain" id="chain" data-page-node-id="bMbuHfXomaQLEEJLVIyTy3"><div class="chain-empty" data-page-node-id="srqfYBXZj7DwJQHcyn9SOg">长卷舒展，待你落下第一笔……</div></div>
+
+      <div class="prompt" data-page-node-id="QS2JGS5Ee9zcfHdfbkfjj3">
+        <div class="prompt-label" data-page-node-id="L1NHXgCaqP8RCGJVieL3U6">请以这个字开头</div>
+        <div class="prompt-char" id="promptChar" data-page-node-id="FZjIagNUDXENclJ1rufcIG">一</div>
+        <div class="prompt-hint" id="promptHint" data-page-node-id="35c4iWF3Sb0zV5ZIaOVm4K">接出以「一」开头的成语</div>
+        <button class="btn-repeat" id="btnRepeat" title="用语音再读一遍题目">🔊 再读题目</button>
+      </div>
+
+      <div class="answer-row" data-page-node-id="haX1ProTFkscJjcKtaUxDX">
+        <input id="answer" maxlength="4" placeholder="输入或说出四字成语" autocomplete="off" spellcheck="false" data-page-node-id="TE1d5tUxE57iVuSKdNMRJb">
+        <button class="btn-mic" id="btnMic" title="点击说出成语（语音接龙）">🎤</button>
+        <button class="btn-primary small" id="btnSubmit" data-page-node-id="MX10wT4Ya4YxGQyUg7hA1M">接龙</button>
+      </div>
+
+      <div class="action-row" data-page-node-id="Ma2XV2SYtrJAForRrgheB3">
+        <button class="btn-ghost" id="btnHint" data-page-node-id="6OvrwtRAoyXIHBzF1n8f63">提示 · 剩余 <span id="hintCount" data-page-node-id="nnEjej1f2oH48kXqNDUpCe">3</span></button>
+        <button class="btn-ghost" id="btnStory" data-page-node-id="qt2hTCCSXrUQFa5QaJRRgo">听故事</button>
+        <button class="btn-ghost" id="btnSkip" data-page-node-id="PbRAV82436aJvjAR8sHTkS">换一题</button>
+        <button class="voice-toggle" id="btnVoiceToggle" title="开关出题与反馈语音">🔊 语音开</button>
+      </div>
+
+      <div class="feedback" id="feedback" data-page-node-id="HmXsFvv6lD9AkEKFHay15E"></div>
+
+      <div class="current-card" data-page-node-id="AFMM0g58Pgf4gdz0h7CuPE">
+        <div class="cc-left" data-page-node-id="LgndUST85QorKW4Pr9knLS"><b id="ccWord" data-page-node-id="gEQmP9xA0CcaYw9QaB8J0Y">—</b><span id="ccPy" data-page-node-id="NB94TTyUJJAk1c7FwzwWrh">—</span></div>
+        <div class="cc-mid" id="ccMeaning" data-page-node-id="R8vvXeREhqySRmsQxeRqwF">当前成语的释义会显示在这里。</div>
+        <button class="btn-story" id="btnStory2" data-page-node-id="dzJ0vTYbM7QOBIzfFdqC1S">讲解</button>
+      </div>
+    </main>
+
+    <aside class="sidebar" data-page-node-id="pFZkgRSFIMbml1G3nievx1">
+      <div class="tabs" data-page-node-id="sCe8JnilGPVe4tiNOmhR70">
+        <button class="tab active" data-tab="medals" data-page-node-id="k0vYETnJibSi6NVQFvdDcz">勋章</button>
+        <button class="tab" data-tab="notes" data-page-node-id="6PzwatQoEAAulVDmSTZG8w">备忘录</button>
+        <button class="tab" data-tab="stats" data-page-node-id="jl7l68LZMI3D5eZiQTx5QH">统计</button>
+      </div>
+      <div class="tab-content" id="tabContent" data-page-node-id="jo3FtfQ2V9gRPVVs7heFpu"></div>
+    </aside>
+  </div>
+</section>
+
+<!-- ============ 故事抽屉 ============ -->
+<div class="drawer-mask" id="drawerMask" data-page-node-id="CrRgzlOvO1HJ8lSgluOoba"></div>
+<aside class="drawer" id="drawer" data-page-node-id="nZbNtMxBA53mjrtG8SaIeb">
+  <div class="drawer-head" data-page-node-id="R4SyE0MBFhCgsJPGvzP8GW">
+    <button class="drawer-close" id="drawerClose" data-page-node-id="lr5x1z9sEGgfDWe88d1TJk">×</button>
+    <div class="drawer-label" data-page-node-id="Ci3cG1dq7lYOvz9dJJNRJU">成 语 故 事</div>
+    <div class="drawer-word" id="dWord" data-page-node-id="rUQQBQtTyRL6F2iUnYpPvi">一心一意</div>
+    <div class="drawer-py" id="dPy" data-page-node-id="5iTPUaJqDNiJ3TWcywPX2D">yī xīn yī yì</div>
+  </div>
+  <div class="drawer-body" data-page-node-id="XwRxc3pR5lt3aqYKHZbFVG">
+    <div class="d-section" data-page-node-id="nskaJRL8dBkxLqsxU6Dh4T"><h4 data-page-node-id="jJNmHEyIuGKHJhGAqB8EMk">释 义</h4><p id="dMeaning" data-page-node-id="2NVXBYLdUUu1BdU0x5zTBG"></p></div>
+    <div class="d-section" data-page-node-id="WJzpbUknN7AB5buvFQufLo"><h4 data-page-node-id="bRTgxnqo2dw69qsBJM0EmE">典 故</h4><p class="story-text" id="dStory" data-page-node-id="emCYi5h7AtV1ju9GbTTMBA"></p></div>
+    <div class="d-section" data-page-node-id="DAv4qjSDgsIg5Ad8G8DtNm"><h4 data-page-node-id="WaLnRvqHZtr6HmPi8BUnfj">出 处</h4><p class="d-source" id="dSource" data-page-node-id="drfQthDQK5uivgA3OmdSrW"></p></div>
+  </div>
+  <div class="drawer-foot" data-page-node-id="ds828ojRYtFo88DjiHBKeU">
+    <button class="btn-speak" id="btnSpeak" data-page-node-id="hZ2xaF4o6qC6MGwmxuzN9H">朗读故事</button>
+    <div class="rate-ctrl" data-page-node-id="ZapRNnoN1GJG5ltZLrezy3">语速
+      <button id="rateDown" data-page-node-id="MgFKKAYpExTOKIQmcBxL63">−</button><span id="rateVal" data-page-node-id="YVQLK8OWtdrwonA1Rz7sQM">0.9</span><button id="rateUp" data-page-node-id="uIC56KLMWvWAgCspXaOiuj">＋</button>
+    </div>
+  </div>
+</aside>
+
+<!-- ============ 结束弹窗 ============ -->
+<div class="modal-mask" id="modalMask" data-page-node-id="HFLxDgEZFYFFoHd7CF9X54">
+  <div class="modal" data-page-node-id="nxETIwqtP6rmJ2tJ1BQ3MB">
+    <h2 data-page-node-id="iAc5GS4gLTAXPNEMfsk6hc">本局收官</h2>
+    <div class="m-sub" id="modalSub" data-page-node-id="sX4j0wDGRXwWExsWjzyOCM">书山有路，来日方长</div>
+    <div class="result-grid" data-page-node-id="8aXl3m3fbMygPhZn3D2StT">
+      <div class="result-cell" data-page-node-id="dHNUHX38ePQjfmQmZfonHL"><b id="rScore" data-page-node-id="3jRkGwN0WSGhoJRTI1yJT4">0</b><span data-page-node-id="AELtDlrTwXvNOTc0yABUX9">本局积分</span></div>
+      <div class="result-cell" data-page-node-id="HNM3SyaWnTmoA3CcFSGJyy"><b id="rCorrect" data-page-node-id="6dEZe2ccLtUBCNNCKTFzP7">0</b><span data-page-node-id="IeevxNHEZD2VG9DO2gly37">接对成语</span></div>
+      <div class="result-cell" data-page-node-id="Zz4zlAdvCCHAztLqEK8uXH"><b id="rCombo" data-page-node-id="99GKzyagrkONY5W449ZdNT">0</b><span data-page-node-id="wGPPROx6daINTPjSzk46Ah">最高连击</span></div>
+    </div>
+    <div class="new-medals" id="newMedals" data-page-node-id="XJGjEHpVO5c8yKYfus85Jp"></div>
+    <div class="modal-actions" data-page-node-id="NAqCFykSXCI5biDyYm4wGl">
+      <button class="btn-gold" id="btnAgain" data-page-node-id="KMoWhkLtTpWCdLsCNDdk6d">再来一局</button>
+      <button class="btn-line" id="btnBackHome" data-page-node-id="VEQsBCw0EenA2wkkZ5ANNV">返回首页</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" data-page-node-id="Ezu7SuzCLUD2sIGW2zvtfg"></div>
+<div class="badge-pop" id="badgePop" data-page-node-id="hoVlTgdoXlQnhAd6ErgUBe"><div class="bp-icon" id="bpIcon" data-page-node-id="KGKt5FhcIR0bGWqVKviHRo">章</div><div data-page-node-id="CzsXFRkuF1FV8z7hvsgHDO"><b id="bpName" data-page-node-id="qYfLASwq0C7s9XnUK4ndBK">勋章解锁</b><small id="bpDesc" data-page-node-id="BNqFR3V9eMNjQIMJE37sJC"></small></div></div>
+
+<script>
+/* =========================================================
+   成语库  [成语, 拼音, 首字拼音, 尾字拼音, 释义, 故事, 出处]
+   接龙规则：上一个成语的「尾字拼音」= 下一个成语的「首字拼音」
+   同音字亦可接续，避免死局，更贴合民间接龙习惯。
+   ========================================================= */
+const RAW = [
+['一心一意','yī xīn yī yì','yi','yi','心思意念专一，做事专心不二。','古时棋圣弈秋教两人下棋。一人凝神静听、专心致志；另一人却总惦记着天上飞来的天鹅，想着怎样搭弓射雁。学成之后，两人棋艺高下立判。故事说：一心一意，方能成事。','《孟子·告子上》'],
+['意气风发','yì qì fēng fā','yi','fa','形容精神振奋，气概豪迈昂扬。','苏轼年近四十时出猎密州，豪情不减少年，写下“老夫聊发少年狂，左牵黄，右擎苍”。那种意气风发、报国杀敌的壮志，千载之后读来仍令人热血沸腾。','苏轼《江城子·密州出猎》'],
+['发扬光大','fā yáng guāng dà','fa','da','使美好的传统、作风、事业得到发展和提高。','“光大”本义是光明盛大。古人讲“光大门楣”，是要让家族的美德与声望更加显耀。后来这个词走出家门，用来形容把优良的传统和事业推向更辽阔的境界。','《易经·坤卦》“含弘光大”'],
+['大器晚成','dà qì wǎn chéng','da','cheng','大的器物需要长时间才能制成；比喻大才须经长期磨炼，成就较晚。','老子说“大器晚成”。姜子牙年过七十仍垂钓于渭水之滨，终遇周文王，辅佐周室开创八百年基业。真正的栋梁之材，往往需要岁月慢慢打磨。','《老子·四十一章》'],
+['成千上万','chéng qiān shàng wàn','cheng','wan','数量极多，数以千计、万计。','古人计数，千与万已是极大的数目。当形容集市上人头攒动、天上的繁星闪烁时，“成千上万”便把那种多到数不清的感觉，一下子铺展在眼前。','俗语演化'],
+['万无一失','wàn wú yī shī','wan','shi','一万次里也没有一次差错，形容极有把握。','西汉枚乘在《七发》中写道“万无一失”，形容做事稳妥到极点。古人用“万”与“一”的悬殊对比，道出一种成竹在胸、绝无闪失的从容。','枚乘《七发》'],
+['失之交臂','shī zhī jiāo bì','shi','bi','擦肩而过，当面错过良机。','孔子去拜见老子，临别时老子感慨：“吾终身与汝交一臂而失之。”意思是说，我与大道擦肩而过却未能相拥。后人用它来形容机会就在眼前，却偏偏错失。','《庄子·田子方》'],
+['避重就轻','bì zhòng jiù qīng','bi','qing','回避要害问题或繁重任务，只捡轻的、容易的做。','旧时差役押送粮草，有人专挑轻担子走平坦路，把沉重的留给别人。这种“避重就轻”的算计，后来成了形容回避关键、只顾轻松的生动注脚。','《唐律疏议·杂律》'],
+['轻车熟路','qīng chē shú lù','qing','lu','驾着轻快的车走在熟悉的路上；比喻对事情熟悉，做起来容易。','韩愈称赞一位处士办事干练，说他像“驷马驾轻车，就熟路”一般从容。车轻路熟，自然疾行无阻——熟能生巧的道理，原来古人早就说透了。','韩愈《送石处士序》'],
+['路不拾遗','lù bù shí yí','lu','yi','路上丢了东西没人捡走；形容社会风气淳厚。','商鞅变法之后的秦国，史称“道不拾遗，山无盗贼”。百姓安居乐业，路有遗物亦无人私取。这四个字，是中国人对理想社会最朴素也最动人的想象。','《韩非子·外储说左上》'],
+['移花接木','yí huā jiē mù','yi','mu','把一种花木的枝条接到另一种上；比喻暗中更换人或事物。','园艺匠人嫁接花木，把一枝接到另一株上，开出意想不到的花。这本是精巧的技艺，后来被引申为暗中调换、以假乱真的手段，一字之间便有了两面。','《闲情偶寄》（俗语）'],
+['木已成舟','mù yǐ chéng zhōu','mu','zhou','木头已经做成船；比喻事情已成定局，无法挽回。','一块木头，可以雕成佛像，也可以造成舟船。可一旦斧凿落定、下水远航，便再难变回原木。古人以此劝人：落子无悔，行事之前要多思量。','《歧路灯》'],
+['舟车劳顿','zhōu chē láo dùn','zhou','dun','乘船坐车，旅途劳累困顿。','古人远行，陆路靠车，水路靠舟。翻山越岭、颠沛流离，往往数月方达。“舟车劳顿”四字里，藏着无数旅人的风霜与辛劳。','清·李汝珍《镜花缘》'],
+['顿开茅塞','dùn kāi máo sè','dun','sai','一下子解开了心中的疑惑，忽然明白了。','孟子说，人的心如果被茅草堵塞，就难以通达。后来“茅塞顿开”用来形容听君一席话，心中迷雾骤散、豁然开朗的畅快——那是求知者最幸福的瞬间。','《孟子·尽心下》'],
+['塞翁失马','sài wēng shī mǎ','sai','ma','比喻坏事在一定条件下可以变成好事；祸福相依。','边塞老翁丢了马，邻人安慰，他说：“怎么知道不是福？”数月后马带回了骏马。儿子骑马摔断腿，又说“怎么知道不是福？”一年后征兵，儿子因腿瘸免于战死。祸福转换，谁能料定？','《淮南子·人间训》'],
+['马到成功','mǎ dào chéng gōng','ma','gong','战马一到就取得胜利；形容事情一开始就顺利成功。','古代将士出征，快马抵达战场便旗开得胜。元曲里常有“马到成功”的祝词，寄托着人们对出征者旗开得胜、一举凯旋的美好祝愿。','元·无名氏《小尉迟》'],
+['功成名就','gōng chéng míng jiù','gong','jiu','功业建立了，名声也随之而来。','古人讲“三不朽”：立德、立功、立言。功成名就便是立功扬名的极致。然而真正通透的人知道，功名之外，还有更值得珍重的东西。','《墨子·修身》'],
+['就地取材','jiù dì qǔ cái','jiu','cai','就在原地选取需要的材料；比喻利用现有条件办事。','工匠造屋，就近砍木采石，省却千里转运之苦。这个朴素的智慧后来被广泛引用：善于发现身边的资源，往往比远求更从容有效。','清·李渔《闲情偶寄》'],
+['材大难用','cái dà nán yòng','cai','yong','巨大的木材难以作器；比喻怀才不遇或大材难以施展。','杜甫感慨“古来材大难为用”。参天古木固然可做栋梁，却难以雕成小巧器皿；旷世之才也常因不合时宜而难展抱负。这是才子的无奈，也是时代的遗憾。','杜甫《古柏行》'],
+['用心良苦','yòng xīn liáng kǔ','yong','ku','费尽了心思，用尽了心力。','父母为子女的前途辗转筹谋，老师为学生的成长呕心沥血。所谓“用心良苦”，是那份不轻易示人、却深沉厚重的爱与责任。','清·钱谦益《题怀坡堂》'],
+['苦尽甘来','kǔ jìn gān lái','ku','lai','苦日子熬到头，甜美的日子到来了。','王冕诗云“苦尽甘来”。寒窗十载的读书人，终得金榜题名；风雨半生的创业者，终于守得云开。所有熬过来的苦，都会酿成回甘的甜。','元·王冕《耕读轩》'],
+['来龙去脉','lái lóng qù mài','lai','mai','原指山脉的走势和去向；比喻人、事物的来历和前因后果。','风水先生看山，讲究“来龙去脉”——山脉从何处蜿蜒而来，又向何处奔涌而去。这个充满画面感的说法，后来成了追问事情来由最常用的表达。','明·吾丘瑞《运甓记》'],
+['买椟还珠','mǎi dú huán zhū','mai','zhu','买下装珍珠的木匣，却把珍珠退还；比喻舍本逐末，没有眼光。','楚国人到郑国卖珍珠，用名贵木料做匣子，还缀上珠宝。郑人买下匣子，却把珍珠还了回去。价值连城的宝珠，竟不如一只漂亮盒子——这个故事让人发笑，也让人警醒。','《韩非子·外储说左上》'],
+['墨守成规','mò shǒu chéng guī','mo','gui','固守旧规矩，不知变通。','战国时期，墨子善于守城，公输班屡攻不下。后来“墨守”成了善于防守的代名词，再演变为固守成法、拒绝变革。守得住是本事，不知变则是桎梏。','《战国策·齐策》'],
+['珠联璧合','zhū lián bì hé','zhu','he','珍珠串在一起，美玉合在一处；比喻美好的人或事物结合在一起。','日月如合璧，五星如连珠。古人把罕见的天象视为祥瑞，后来用“珠联璧合”形容才子佳人、美好事物的完美结合。','《汉书·律历志》'],
+['合情合理','hé qíng hé lǐ','he','li','合乎人情和事理。','中国人办事讲究“情理法”三者兼备。合情合理，是说既不失人情温度，又不违事理分寸。这四个字，是民间评判是非最朴素也最有力的标准。','俗语演化'],
+['力争上游','lì zhēng shàng yóu','li','you','努力争取先进，不甘落后。','逆水行舟，不进则退。古人以水流为喻，劝人奋力向上游进发。这份不甘平庸、勇争一流的劲头，至今仍激励着无数赶路的人。','清·赵翼《瓯北诗话》'],
+['游刃有余','yóu rèn yǒu yú','you','yu','刀刃在骨节空隙中自由移动；比喻技艺纯熟，做事轻松自如。','厨子解牛，庖丁的刀在骨缝间游走十九年仍如新磨。他所凭借的，不是蛮力，而是对规律的透彻掌握。技艺到了极致，便成了从容不迫的艺术。','《庄子·养生主》'],
+['余音绕梁','yú yīn rào liáng','yu','liang','歌声结束后，余音仿佛还在屋梁间回荡；形容歌声动人。','韩娥在齐国雍门卖唱，歌声动听，去后三日，余音仿佛仍在梁间缭绕。人们被她的歌声打动，久久不愿散去。好音乐的力量，可见一斑。','《列子·汤问》'],
+['良师益友','liáng shī yì yǒu','liang','you','好的老师，有益的朋友。','孔子说“三人行，必有我师焉”。人生路上，能遇到一位指点迷津的良师、一位直言规劝的益友，是莫大的幸运。他们让我们在迷茫时看见方向。','《论语·述而》'],
+['有备无患','yǒu bèi wú huàn','you','huan','事先有准备，就可以避免祸患。','《尚书》说“惟豫不虑，必有近忧”。春秋时，郑国攻入陈国，因早有防备而未受大损失。凡事预则立，不预则废——先见之明，胜过事后懊悔。','《尚书·说命中》'],
+['患难与共','huàn nàn yǔ gòng','huan','gong','共同承担危险和困难。','真正的情谊，不在酒桌上的热闹，而在风雨中的相扶。古人讲“患难见真情”，能与你共渡难关的人，才值得用一生去珍惜。','《史记·越王勾践世家》'],
+['共襄盛举','gòng xiāng shèng jǔ','gong','ju','共同参与，合力完成盛大的事情。','“襄”是辅助、相助的意思。古时每逢大典盛事，众人齐心协力，共成其美。这四个字里，有一种“众人拾柴火焰高”的温暖力量。','《尚书·皋陶谟》'],
+['举一反三','jǔ yī fǎn sān','ju','san','从一件事推知其他同类的事；善于类推。','孔子教导学生：举一个角落，若能推想出其余三个角落，便可以教他了。会学习的人，不靠死记硬背，而靠触类旁通、由此及彼的智慧。','《论语·述而》'],
+['三顾茅庐','sān gù máo lú','san','lu','三次亲自拜访；比喻真心诚意地邀请请教。','刘备为请诸葛亮出山，三次亲赴隆中草庐。前两次扑空，第三次终得相见，于是有了著名的《隆中对》。求才若渴的诚意，终于打动了一代卧龙。','《三国志·蜀志·诸葛亮传》'],
+['炉火纯青','lú huǒ chún qīng','lu','qing','道士炼丹时炉火呈纯青色；比喻技艺达到纯熟完美的境界。','古代炼丹家认为，炉火由红转青，便是火候到家、丹药将成之时。后来用它形容功夫下到极处，技艺登峰造极——那是千锤百炼后才有的从容。','唐·孙思邈《四言诗》'],
+['青出于蓝','qīng chū yú lán','qing','lan','青色从蓼蓝中提取，却比蓼蓝更青；比喻学生超过老师。','荀子说“青，取之于蓝，而青于蓝”。染料从蓝草中提炼，颜色却更胜一筹。后辈超越前辈，是自然规律，也是文明得以不断进步的希望。','《荀子·劝学》'],
+['蓝田生玉','lán tián shēng yù','lan','yu','蓝田地产美玉；比喻名门出贤才，父亲优秀儿子也出色。','陕西蓝田自古产美玉。三国时，诸葛亮称赞江东名士诸葛瑾父子，说“蓝田生玉，真不虚也”。好土壤孕育好玉，好家风养育好儿郎。','《三国志·吴志·诸葛恪传》'],
+['玉汝于成','yù rǔ yú chéng','yu','cheng','像打磨玉石一样助人成功；指逆境磨炼使人成才。','北宋张载说“贫贱忧戚，庸玉汝于成也”。艰难困苦如同打磨璞玉的刀凿，熬过去的人，终将被岁月雕琢成器。','张载《西铭》'],
+['气象万千','qì xiàng wàn qiān','qi','qian','景象壮丽而多变化。','范仲淹登岳阳楼，见“衔远山，吞长江，浩浩汤汤，横无际涯”，不禁叹为“气象万千”。天地之大、景象之盛，尽在四字之间。','范仲淹《岳阳楼记》'],
+['千钧一发','qiān jūn yī fà','qian','fa','一根头发系着千钧重物；比喻情况万分危急。','汉代枚乘写道，用一缕头发系起千钧之重，悬于万丈深渊之上。那种千钧一发的危急，让人屏息。也正因如此，古人格外强调防患于未然。','枚乘《上书谏吴王》'],
+['发人深省','fā rén shēn xǐng','fa','xing','启发人深入思考，有所醒悟。','杜甫游龙门奉先寺，闻到晨钟，心生感触，写下“欲觉闻晨钟，令人发深省”。好的文字、好的故事，恰如晨钟暮鼓，能唤醒沉睡的心。','杜甫《游龙门奉先寺》'],
+['醒世恒言','xǐng shì héng yán','xing','yan','警醒世人的恒久格言。','明代冯梦龙编著《醒世恒言》，与《喻世明言》《警世通言》合称“三言”。一个个市井故事，讲的都是人情世故，却句句醒世，至今读来仍有意味。','明·冯梦龙《醒世恒言》'],
+['言简意赅','yán jiǎn yì gāi','yan','gai','言语简练而意思完备。','古人写文章讲究“文约而事丰”。真正的高手，寥寥数语便能说尽万千气象。言简意赅，不是少说，而是把每一句都说到点子上。','宋·张端义《贵耳集》'],
+['盖世无双','gài shì wú shuāng','gai','shuang','才能或技艺当代第一，无人能比。','楚霸王项羽力能扛鼎，自谓“力拔山兮气盖世”。盖世无双，说的是那种旷古绝今的气概。只是历史告诉我们，真正的无敌，从来不止于勇力。','《史记·项羽本纪》'],
+['双管齐下','shuāng guǎn qí xià','shuang','xia','原指两手各握一笔画画；比喻两件事同时进行。','唐代画家张璪画松，能双手各执一管，同时画出两株松树，一为枯枝，一为润叶，各有神韵。后来“双管齐下”便用来形容同时采取两种办法。','唐·张彦远《历代名画记》'],
+['下笔成章','xià bǐ chéng zhāng','xia','zhang','一挥笔就写成文章；形容文思敏捷。','曹植少年时才思过人，曹操让他当面作赋，他援笔立成，文采斐然。“下笔成章”四字，写尽了才子挥毫时的酣畅淋漓。','《三国志·魏志·陈思王植传》'],
+['张灯结彩','zhāng dēng jié cǎi','zhang','cai','挂上灯笼，系上彩带；形容节日喜庆的景象。','每逢新春佳节、婚嫁喜事，家家户户张灯结彩，红的灯笼、彩的绸带，把寻常日子装点得喜气洋洋。这是中国人对美好生活最热烈的表达。','《三国演义》'],
+['彩云追月','cǎi yún zhuī yuè','cai','yue','彩云追逐明月；形容景象优美动人。','夜空澄澈，明月高悬，彩云缓缓掠过，仿佛在追逐月轮。这是一幅极美的中国画意境，也常用来形容轻盈曼妙的舞姿与乐曲。','广东音乐名曲'],
+['月明星稀','yuè míng xīng xī','yue','xi','月亮明亮，星星稀少。','曹操南征北战之夜，见“月明星稀，乌鹊南飞”，不禁感慨：绕树三匝，何枝可依？明亮的月色里，藏着一代枭雄对贤才的渴慕与忧思。','曹操《短歌行》'],
+['行云流水','xíng yún liú shuǐ','xing','shui','像浮云和流水一样自然流畅；形容诗文、书画自然生动。','苏轼自称作文如“行云流水”，初无定质，但常行于所当行，止于所不可不止。真正的自由，是技法纯熟之后，顺其自然的挥洒。','苏轼《答谢民师书》'],
+['水到渠成','shuǐ dào qú chéng','shui','cheng','水流到的地方自然形成水渠；比喻条件成熟，事情自然成功。','水自然往低处流，流得久了，便冲出一条渠道。苏轼说，水源充沛的田地，水到而渠自成。许多事不必强求，功夫到了，结果自然呈现。','苏轼《答秦太虚书》'],
+['成竹在胸','chéng zhú zài xiōng','cheng','xiong','画竹之前心中已有竹子的形象；比喻做事之前已有通盘考虑。','文与可画竹，落笔之前，胸中早已有了竹子的千姿百态。苏轼由此总结出“胸有成竹”——真正的从容，来自事前充分的准备与了然于心的谋划。','苏轼《文与可画筼筜谷偃竹记》'],
+['胸无城府','xiōng wú chéng fǔ','xiong','fu','心中没有城府；比喻待人真诚坦率，毫无心机。','“城府”本指城市与府库，引申为深不可测的心机。胸无城府的人，喜怒哀乐皆形于色，相处起来如坐春风。这份坦荡，是难得的真诚。','《宋史·傅尧俞传》'],
+['赴汤蹈火','fù tāng dǎo huǒ','fu','huo','赴热汤、踏烈火；比喻不避艰险。','晁错在《论贵粟疏》中说，为报国为民，虽“赴汤蹈火”亦在所不辞。滚水与烈火尚且不惧，还有什么能阻挡一颗赤诚的心？','《汉书·晁错传》'],
+['火树银花','huǒ shù yín huā','huo','hua','形容灿烂绚丽的灯火或烟火。','唐代苏味道写元宵佳节：“火树银花合，星桥铁锁开。”树上挂满彩灯，如同火树银花，照亮了整夜的长安。那是盛世最璀璨的一夜。','苏味道《正月十五夜》'],
+['花好月圆','huā hǎo yuè yuán','hua','yuan','花儿正盛开，月亮正圆满；比喻美好圆满的生活。','春花最盛时，秋月最圆处。古人把这两个最美的瞬间合在一起，作为对婚姻爱情最真挚的祝福——愿有情人终成眷属，岁岁年年皆圆满。','宋·张先《木兰花》'],
+['圆凿方枘','yuán záo fāng ruì','yuan','rui','圆榫头配方榫眼；比喻彼此格格不入。','屈原在《九辩》中慨叹：“圆凿而方枘兮，吾固知其鉏铻而难入。”方的榫头塞不进圆的孔，正如正直的人难以迎合世俗。不合，有时候恰恰是清醒。','屈原《九辩》'],
+['锐不可当','ruì bù kě dāng','rui','dang','来势凶猛，不可阻挡。','《后汉书》形容吴汉率军进击，“锐不可当”。锋芒所向，势如破竹。这股锐气，若是用于正道，便能成就一番波澜壮阔的事业。','《后汉书·吴汉传》'],
+['当机立断','dāng jī lì duàn','dang','duan','抓住时机，立刻决断。','机会稍纵即逝，优柔寡断者往往错失良机。古人说“当断不断，反受其乱”。在关键时刻敢于拍板，是一种难得的魄力与担当。','汉·陈琳《答东阿王笺》'],
+['断章取义','duàn zhāng qǔ yì','duan','yi','截取文章片段，孤立地理解意思；比喻片面歪曲原意。','古人引用《诗经》，常截取其中一章一句来表达己意，本来是种修辞。后来这个词带了贬义：脱离语境的只言片语，往往离真相甚远。','《左传·襄公二十八年》'],
+['义无反顾','yì wú fǎn gù','yi','gu','从道义上只能勇往直前，绝不回头。','司马迁在《报任安书》中写，人固有一死，或重于泰山，或轻于鸿毛。为了完成《史记》这一使命，他忍辱含垢、义无反顾——道义的力量，可以压倒一切。','司马迁《报任安书》'],
+['固执己见','gù zhí jǐ jiàn','gu','jian','顽固地坚持自己的意见，不肯改变。','“固执”本是褒义，指坚守正道。但当一个人听不进任何不同声音，把己见当作绝对真理时，坚守便成了偏执。分寸之间，高下立判。','《宋史·陈宓传》'],
+['见微知著','jiàn wēi zhī zhù','jian','zhu','看到细微的苗头，就能知道事物的发展趋向。','箕子见纣王使用象牙筷子便忧心忡忡：有了象牙筷，必配犀角玉杯，继而追求山珍海味、锦衣高台——小小的奢靡开端，往往通向亡国的深渊。','《韩非子·说林上》'],
+['著书立说','zhù shū lì shuō','zhu','shuo','撰写著作，创立学说。','孔子删诗书、订礼乐，著《春秋》而乱臣贼子惧。太史公身受腐刑，仍发愤著书，终成“史家之绝唱”。著书立说，是读书人安身立命的最高理想。','《史记·太史公自序》'],
+['说一不二','shuō yī bù èr','shuo','er','说一就是一，绝不更改；形容说话算数。','季布一诺千金，楚人谚曰：“得黄金百斤，不如得季布一诺。”说一不二的人，字字千钧，赢得的是别人绝不打折的信任。','《史记·季布栾布列传》'],
+['耳濡目染','ěr rú mù rǎn','er','ran','耳朵经常听到，眼睛经常看到，不知不觉受到影响。','与环境相处久了，人会悄然改变。书香门第的孩子谈吐不俗，匠人世家的子弟手法娴熟。所谓耳濡目染，是时间无声的雕刻。','唐·韩愈《清河郡公房公墓碣铭》'],
+['冉冉升起','rǎn rǎn shēng qǐ','ran','qi','慢慢地升起。','清晨的太阳从东方冉冉升起，金光铺满大地。这个词带着缓慢而坚定的力量——不疾不徐，却势不可挡，正如一个人踏实成长的模样。','《楚辞·离骚》'],
+['起死回生','qǐ sǐ huí shēng','qi','sheng','把垂死的人救活；形容医术高明，也比喻挽回绝境。','扁鹊路过虢国，太子已“死”半日。他仔细诊察，施以针石汤药，太子竟奇迹般苏醒。世人惊叹其医术，而“起死回生”也成为绝处逢生的代名词。','《史记·扁鹊仓公列传》'],
+['生龙活虎','shēng lóng huó hǔ','sheng','hu','像充满活力的龙虎；形容人矫健有力，生气勃勃。','年轻的将士在校场上纵横驰骋，龙腾虎跃，每个人浑身都是使不完的劲。这份生龙活虎的朝气，是青春最动人的模样。','宋·朱熹《朱子语类》'],
+['虎头蛇尾','hǔ tóu shé wěi','hu','wei','头大如虎，尾细如蛇；比喻开始时声势大，后来劲头小。','做事最忌虎头蛇尾。开局轰轰烈烈，收场却草草了事。古人以此告诫：善始者实繁，克终者盖寡——坚持到底，才是真本事。','元·康进之《李逵负荆》'],
+['尾大不掉','wěi dà bù diào','wei','diao','尾巴太大，摇动不灵；比喻下属势力过大，不听指挥。','春秋时，楚国公子围权势日盛，大臣们劝谏说“末大必折，尾大不掉”。果然，尾大之际，君主便难以驾驭。权力失衡，自古便是大忌。','《左传·昭公十一年》'],
+['掉以轻心','diào yǐ qīng xīn','diao','xin','用轻忽的态度对待；形容疏忽大意。','柳宗元说自己写文章时“未尝敢以轻心掉之”，从不敢有丝毫轻忽。越是熟悉的事，越容易放松警惕；而灾难，往往就藏在那一刻的大意里。','柳宗元《答韦中立论师道书》'],
+['心花怒放','xīn huā nù fàng','xin','fang','心里像盛开的花一样；形容极其高兴。','人逢喜事精神爽，心中仿佛有千万朵花同时绽放。那份压不住的喜悦，从眉眼间溢出来，连路人都忍不住跟着微笑。','《文明小史》'],
+['放虎归山','fàng hǔ guī shān','fang','shan','把老虎放回山林；比喻放走敌人，留下后患。','三国时，曹操擒住刘备，却因欣赏其才而放他离去。程昱等人力谏：“放虎归山，后患无穷！”后来刘备果然成为曹操最强的对手。','《三国演义》'],
+['山清水秀','shān qīng shuǐ xiù','shan','xiu','山水清丽秀美；形容风景优美。','江南三月，山青如水，水秀如画。人在这样的山水间行走，尘俗的烦恼都会被涤荡一空。这是中国人心中最温柔的故乡模样。','宋·黄庭坚《蓦山溪》'],
+['秀外慧中','xiù wài huì zhōng','xiu','zhong','外表秀丽，内心聪慧。','韩愈描写山中隐士的家人：“曲眉丰颊，清声而便体，秀外而惠中。”容貌端丽，声音清脆，举止娴雅，内心聪慧——外在美与内在美，原本可以兼得。','韩愈《送李愿归盘谷序》'],
+['中流砥柱','zhōng liú dǐ zhù','zhong','zhu','黄河激流中的砥柱山；比喻在动荡艰难中起坚定支撑作用的力量。','黄河三门峡，波涛汹涌，有一座石山傲然屹立水中，名曰砥柱。任凭惊涛拍打，它自岿然不动。这便是中华民族顶天立地、不屈不挠的精神象征。','《晏子春秋·内篇谏下》'],
+['柱石之坚','zhù shí zhī jiān','zhu','jian','像柱子和基石一样坚固；比喻担当国家重任的栋梁。','国家的栋梁之臣，如同殿堂的柱石。他们沉稳坚毅，撑起一方天地。古人以此喻贤臣，既赞其能，亦寄其重。','《汉书·霍光传》'],
+['坚韧不拔','jiān rèn bù bá','jian','ba','意志坚定顽强，不可动摇。','郑板桥咏竹：“咬定青山不放松，立根原在破岩中。千磨万击还坚劲，任尔东西南北风。”竹的坚韧，正是人在逆境中不屈的写照。','郑燮《竹石》'],
+['拔苗助长','bá miào zhù zhǎng','ba','zhang','把禾苗拔高，帮助它生长；比喻违反规律，急于求成。','宋国农夫嫌禾苗长得太慢，便一棵棵往上拔，累得筋疲力尽。第二天去看，禾苗全都枯萎了。急于求成，反而坏事——这是最质朴也最深刻的教训。','《孟子·公孙丑上》'],
+['长驱直入','cháng qū zhí rù','chang','ru','长距离不停顿地快速前进；形容进军迅猛。','三国时，关羽水淹七军、擒于禁斩庞德，随后长驱直入，兵临许昌城下，曹操一度考虑迁都。势如破竹的进军，成就了关羽一生的巅峰。','《三国志·魏志·徐晃传》'],
+['入木三分','rù mù sān fēn','ru','fen','墨迹渗入木板三分深；形容书法有力，也比喻见解深刻。','王羲之在木板上写字，工匠刻字时发现墨痕竟渗入木板三分之深。后人以此赞其笔力雄健，更引申为看问题深刻透彻、直击本质。','唐·张怀瓘《书断》'],
+['分秒必争','fēn miǎo bì zhēng','fen','zheng','一分一秒都要争取；形容抓紧时间。','古人用铜壶滴漏计时，一寸光阴便是一寸金。分秒必争的人，懂得时间从不回头，于是把每一个当下都过得扎实而饱满。','《晋书·陶侃传》'],
+['争先恐后','zhēng xiān kǒng hòu','zheng','hou','争着向前，唯恐落后。','集市开市，众人争着抢占好摊位；科举放榜，考生争着先看名次。“争先恐后”生动刻画出人们不肯落伍的急切，也提醒我们：方向比速度更重要。','明·冯梦龙《警世通言》'],
+['后来居上','hòu lái jū shàng','hou','shang','后起的超过先前的。','汉武帝时，汲黯官居高位，公孙弘后来者居上，官至丞相。汲黯心中不平，向皇帝直言。皇帝笑说：“汲黯所谓‘后来者居上’，正是指他这样的人啊。”','《史记·汲郑列传》'],
+['上善若水','shàng shàn ruò shuǐ','shang','shui','最高境界的善像水一样，滋养万物而不争。','老子说“上善若水，水善利万物而不争”。水滋润万物，却甘居低处，从不与谁相争。真正的强大，不是锋芒毕露，而是温柔地包容一切。','《老子·八章》'],
+['水乳交融','shuǐ rǔ jiāo róng','shui','rong','像水和乳汁融合在一起；比喻关系融洽，结合紧密。','水与乳交融之后，再也分不出彼此。真正默契的搭档、深厚的情谊，便如这水乳一般——你中有我，我中有你，浑然一体。','宋·释道原《景德传灯录》'],
+['融会贯通','róng huì guàn tōng','rong','tong','把各方面知识融合起来，全面透彻地理解。','学习之初，知识如散落的珠子；学得深了，一根线将它们串起，便成了项链。融会贯通的那一刻，是求学路上最畅快的顿悟。','《朱子全书·学三》'],
+['通宵达旦','tōng xiāo dá dàn','tong','dan','整整一夜直到天亮。','古人挑灯夜读，往往通宵达旦。一盏青灯，一卷古书，陪伴多少读书人度过漫漫长夜。那份执着，是对知识最虔诚的敬意。','《北齐书·文宣帝纪》'],
+['旦夕之间','dàn xī zhī jiān','dan','jian','早晚之间；形容很短的时间内。','早晨到傍晚，不过一日。可世事变幻，常在旦夕之间。古人以此提醒：珍惜眼前，因为很多事情来不及慢慢来。','《汉书·王莽传》'],
+['见义勇为','jiàn yì yǒng wéi','jian','wei','看到正义的事，勇敢地去做。','孔子说“见义不为，无勇也”。路见不平而挺身而出，明知有风险仍选择站出来——这份勇气，让社会多了一份温暖与公道。','《论语·为政》'],
+['为虎作伥','wéi hǔ zuò chāng','wei','chang','比喻充当恶人的帮凶。','传说中被老虎咬死的人变成“伥鬼”，反过来引诱活人去喂虎。助纣为虐、为虎作伥，比恶本身更令人不齿——因为它披着熟悉的面孔。','《太平广记》'],
+['长年累月','cháng nián lěi yuè','chang','yue','经历很多年月；形容时间很长。','滴水穿石，非一日之功。长年累月的坚持，看似缓慢，却能在岁月里刻下深深的痕迹。真正了不起的成就，往往来自日复一日的平凡。','《现代汉语词典》'],
+['月白风清','yuè bái fēng qīng','yue','qing','月色皎洁，清风徐来；形容幽美的夜景。','苏轼夜游承天寺，见“庭下如积水空明，水中藻荇交横，盖竹柏影也”。月白风清之夜，寻常庭院也成了人间仙境。','苏轼《记承天寺夜游》'],
+['清风明月','qīng fēng míng yuè','qing','yue','清凉的风，明亮的月；形容清幽美好的景致，也比喻不花钱的享受。','欧阳修说“清风明月本无价，近水远山皆有情”。世间最好的东西往往免费——一轮明月，一阵清风，足以慰藉风尘。','欧阳修《沧浪亭》'],
+['光阴荏苒','guāng yīn rěn rǎn','guang','ran','时间渐渐过去。','“荏苒”本是草木轻柔随风的样子，用来形容时光，便有了那种悄然流逝、抓不住的温柔与怅惘。回首之间，已是岁暮天寒。','晋·陶渊明《杂诗》'],
+['冉冉光阴','rǎn rǎn guāng yīn','ran','yin','缓缓流逝的时光。','时光不疾不徐地走着，从不为谁停留。意识到它正在“冉冉”流逝的那一刻，我们往往已经走了很远。珍惜当下，是最好的回应。','古诗文常用语'],
+['银装素裹','yín zhuāng sù guǒ','yin','guo','形容雪后一片白色的世界。','大雪之后，山川草木皆披银装，天地间只剩纯净的白。这是冬天写给大地的情书，也是中国人心中最洁净的诗意。','毛泽东《沁园春·雪》'],
+['果不其然','guǒ bù qí rán','guo','ran','果然如此；表示事情的发展正如所料。','“果不其然”四个字里，有一种尘埃落定的坦然。意料之中的结局，印证了此前的判断——这份笃定，来自对事物规律的洞察。','清·吴敬梓《儒林外史》'],
+['然荻读书','rán dí dú shū','ran','shu','点燃荻草照明读书；形容家贫而勤学。','南朝江泌家贫，白天做工，夜晚借月光读书；月落之后，便点燃荻草继续苦读。贫寒挡不住向学的心，微光也能照亮整个人生。','《南齐书·江泌传》'],
+['书不尽言','shū bù jìn yán','shu','yan','书信难以完全表达想说的话。','古人云“书不尽言，言不尽意”。纸上文字终究有限，许多情感只能在心底流转。于是有了“见字如面”，也有了“言有尽而意无穷”。','《周易·系辞上》'],
+['言归于好','yán guī yú hǎo','yan','hao','彼此重新和好。','人与人之间难免有摩擦，难得的是肯先伸出手。“言归于好”不是谁输谁赢，而是把情分看得比面子更重——这份豁达，弥足珍贵。','《左传·僖公九年》'],
+['好景不长','hǎo jǐng bù cháng','hao','chang','美好的光景不能长久。','花开堪折直须折，莫待无花空折枝。好景不长，并非要人悲观，而是提醒我们：正因为短暂，眼前的美好才格外值得用心珍藏。','唐·杜秋娘《金缕衣》'],
+['长驱直进','cháng qū zhí jìn','chang','jin','一路快速向前，毫无阻挡。','大军长驱直进，所向披靡。这份一往无前的气势，既可以用来描述行军，也可以形容一个人在认准的路上，坚定地走到底。','《三国志》'],
+['尽心竭力','jìn xīn jié lì','jin','li','用尽心思，使出全力。','无论是治理一方，还是做好一件小事，“尽心竭力”都是最高的敬意。它不求结果一定完美，只求过程中毫无保留、问心无愧。','《宋书·宗悫传》'],
+['力挽狂澜','lì wǎn kuáng lán','li','lan','尽力挽回险恶的局势。','狂澜既倒，独木难支，仍有人挺身而出，力挽狂澜。历史记得这样的时刻：在最黑暗的关头，总有人不肯放弃，把局面一点点扳回来。','唐·韩愈《进学解》'],
+['兰桂齐芳','lán guì qí fāng','lan','fang','兰草与桂树一同散发芳香；比喻子孙优秀，家族兴旺。','古人以兰桂喻子弟，庭中兰桂齐芳，便是家道昌盛的象征。这份对后代的美好期许，藏着中国人对家族传承最深的牵挂。','《红楼梦》'],
+['芳华绝代','fāng huá jué dài','fang','dai','美好的姿容才华，当代无双。','“芳华”是青春最盛时的光华。一寸芳华一寸金，绝代的风采背后，是岁月无法复制的鲜活与热烈。','《汉书》'],
+['待人接物','dài rén jiē wù','dai','wu','与人相处，接待客人；指社交处世的方式。','一个人如何待人接物，最能见其修养。对上不卑，对下不亢，待人不倦，处事有度——分寸之间，藏着一生的学问。','汉·班固《汉书》'],
+['物美价廉','wù měi jià lián','wu','lian','东西好，价钱便宜。','“物美价廉”是百姓最朴素的购物理想。好东西不必天价，实惠也不等于廉价。这四个字里，藏着民间对公道生活的向往。','清·吴趼人《近十年之怪现状》'],
+['廉明公正','lián míng gōng zhèng','lian','zheng','清廉严明，公平正直。','包拯为官，铁面无私，百姓称其“包青天”。廉明公正，是老百姓对为官者最朴素也最执着的期待——因为公道，是人心最后的依靠。','《宋史·包拯传》'],
+['正本清源','zhèng běn qīng yuán','zheng','yuan','从根本上整顿，从源头上清理。','治病要治本，治水要清源。问题纷繁时，最聪明的做法不是头痛医头，而是回到起点，把根源理清。正本清源，方能一劳永逸。','《晋书·武帝纪》'],
+['源远流长','yuán yuǎn liú cháng','yuan','chang','源头很远，水流很长；比喻历史悠久。','长江黄河，源远流长。中华文明亦如这滔滔大河，历经五千年而未断绝。时间是最公正的见证者，淘尽泥沙，留下真金。','唐·白居易《海州刺史裴君夫人李氏墓志铭》'],
+['长歌当哭','cháng gē dāng kū','chang','ku','用长声歌咏代替哭泣；形容以诗文抒发悲愤。','鲁迅在《纪念刘和珍君》中写“长歌当哭，是必须在痛定之后的”。当语言无法承载悲痛，便把它化作歌声与文字——那是哭不出来的哭。','鲁迅《纪念刘和珍君》'],
+['哭天抢地','kū tiān qiǎng dì','ku','di','大声哭喊，以头撞地；形容极度悲痛。','人在至痛之时，呼天抢地，不能自已。那种撕裂心肺的悲恸，是语言无法形容的。古人造这个词，是为了让千百年后的我们仍能感到那份痛。','《汉书》'],
+['地大物博','dì dà wù bó','di','bo','国土广大，物产丰富。','中国地大物博，山川纵横，物产丰饶。这片土地承载了太多故事，也孕育了太多传奇。理解“地大物博”，便是理解这片土地的厚重。','《现代汉语词典》'],
+['博古通今','bó gǔ tōng jīn','bo','jin','通晓古今的事情；形容学识渊博。','孔子学无常师，问礼于老子，学琴于师襄子。博古通今的人，腹中有千卷书，眼里有万里路——历史在他们那里，从来不是尘封的故纸。','《孔子家语》'],
+['今非昔比','jīn fēi xī bǐ','jin','bi','现在跟过去大不相同。','三十年前的低矮茅屋，今日已变高楼林立。今非昔比，说的是变迁，也提醒我们：不要用旧眼光看新世界，因为时代一直在奔跑。','元·关汉卿《谢天香》'],
+['比翼双飞','bǐ yì shuāng fēi','bi','fei','翅膀挨着翅膀一起飞；比喻夫妻恩爱相伴。','白居易写唐明皇与杨贵妃：“在天愿作比翼鸟，在地愿为连理枝。”比翼双飞，是中国人对爱情最经典的想象——生死相随，永不分离。','《长恨歌》'],
+['飞黄腾达','fēi huáng téng dá','fei','da','传说中神马飞黄腾空而上；比喻骤然得志，仕途顺利。','“飞黄”是传说中的神马，乘之可一跃千里。古人用它形容仕途得意、骤然高升。只是飞得太快时，也别忘了脚下的路。','韩愈《符读书城南》'],
+['达观知命','dá guān zhī mìng','da','ming','心胸开阔，顺其自然，安于命运。','苏轼一生屡遭贬谪，却始终豁达乐观。他说“人生如逆旅，我亦是行人”。达观知命，不是消极认命，而是看透世事之后，依然热爱生活。','《晋书》'],
+['关怀备至','guān huái bèi zhì','guan','zhi','关心照顾得非常周到。','父母对子女的关怀备至，藏在每一顿热饭、每一句叮咛里。最深的关怀往往最朴素，它不需要惊天动地，只在于日复一日的在意。','《现代汉语词典》'],
+['备受青睐','bèi shòu qīng lài','bei','lai','受到格外的喜爱和重视。','“青睐”来自阮籍的青眼——他见到看得起的人，便露出黑眼珠正视。备受青睐，是被另眼相看的幸运，也是实力被看见的证明。','《世说新语》'],
+['来日方长','lái rì fāng cháng','lai','chang','未来的日子还很长；表示以后还有机会。','分别时说“来日方长”，是把思念托付给未来。岁月悠悠，不必急在一时——只要人还在，故事就还能继续写下去。','宋·文天祥《与洪端明云岩书》'],
+['长劫难逃','cháng jié nán táo','chang','tao','漫长的劫难难以逃脱。','佛家讲人生有八苦，劫数茫茫。长劫难逃，道出的是人在命运面前的渺小。但也正因如此，那些不肯屈服的抗争，才格外动人。','《法华经》'],
+['下不为例','xià bù wéi lì','xia','li','清代官员通融一次后声明下不为例，意为仅此一次，以后不可再援引。','清代官员通融一次后声明下不为例，意为仅此一次，以后不可再援引。','张春帆《宦海》'],
+['一鸣惊人','yì míng jīng rén','yi','ren','楚庄王三年不鸣，一鸣惊人。沉默不是无能，时机到了自然惊艳众人。','楚庄王三年不鸣，一鸣惊人。沉默不是无能，时机到了自然惊艳众人。','《史记·滑稽列传》'],
+['画蛇添足','huà shé tiān zú','hua','zu','楚人比赛画蛇，先成者给蛇添上脚，反而输了。多此一举，往往弄巧成拙。','楚人比赛画蛇，先成者给蛇添上脚，反而输了。多此一举，往往弄巧成拙。','《战国策·齐策》'],
+['守株待兔','shǒu zhū dài tù','shou','tu','宋人见兔子撞死在树桩上，便放下农具天天守着。妄想不劳而获，终成一笑。','宋人见兔子撞死在树桩上，便放下农具天天守着。妄想不劳而获，终成一笑。','《韩非子·五蠹》'],
+['亡羊补牢','wáng yáng bǔ láo','wang','lao','羊丢了才修羊圈，还不算晚。错了能及时补救，便能把损失降到最小。','羊丢了才修羊圈，还不算晚。错了能及时补救，便能把损失降到最小。','《战国策·楚策》'],
+['掩耳盗铃','yǎn ěr dào líng','yan','ling','偷铃的人捂住自己耳朵，以为别人就听不见。自欺欺人，骗得了自己骗不了别人。','偷铃的人捂住自己耳朵，以为别人就听不见。自欺欺人，骗得了自己骗不了别人。','《吕氏春秋·自知》'],
+['刻舟求剑','kè zhōu qiú jiàn','ke','jian','楚人渡江掉剑，在船上刻记号。船行剑不行，死守教条终究找不到剑。','楚人渡江掉剑，在船上刻记号。船行剑不行，死守教条终究找不到剑。','《吕氏春秋·察今》'],
+['井底之蛙','jǐng dǐ zhī wā','jing','wa','井里的青蛙以为天只有井口大。眼界决定世界，走出去才知道天地多辽阔。','井里的青蛙以为天只有井口大。眼界决定世界，走出去才知道天地多辽阔。','《庄子·秋水》'],
+['杯弓蛇影','bēi gōng shé yǐng','bei','ying','喝酒时见杯中似有蛇，疑心病发作。后来才知是墙上弓的影子，虚惊一场。','喝酒时见杯中似有蛇，疑心病发作。后来才知是墙上弓的影子，虚惊一场。','《晋书·乐广传》'],
+['草木皆兵','cǎo mù jiē bīng','cao','bing','淝水之战中，前秦士兵惊恐万状，把草木都看成敌兵。心乱则万物皆敌。','淝水之战中，前秦士兵惊恐万状，把草木都看成敌兵。心乱则万物皆敌。','《晋书·苻坚载记》'],
+['完璧归赵','wán bì guī zhào','wan','zhao','蔺相如带和氏璧入秦，识破秦王诡计，终将璧完好带回赵国。','蔺相如带和氏璧入秦，识破秦王诡计，终将璧完好带回赵国。','《史记·廉颇蔺相如列传》'],
+['负荆请罪','fù jīng qǐng zuì','fu','zui','廉颇背负荆条向蔺相如请罪，将相和好。肯低头的人，往往更了不起。','廉颇背负荆条向蔺相如请罪，将相和好。肯低头的人，往往更了不起。','《史记·廉颇蔺相如列传》'],
+['纸上谈兵','zhǐ shàng tán bīng','zhi','bing','赵括熟读兵书却无实战，长平一战全军覆没。空谈不如实干，书本不等于本事。','赵括熟读兵书却无实战，长平一战全军覆没。空谈不如实干，书本不等于本事。','《史记·廉颇蔺相如列传》'],
+['指鹿为马','zhǐ lù wéi mǎ','zhi','ma','赵高牵鹿上殿说是马，群臣不敢说真话。权力能颠倒黑白，却颠不倒人心。','赵高牵鹿上殿说是马，群臣不敢说真话。权力能颠倒黑白，却颠不倒人心。','《史记·秦始皇本纪》'],
+['四面楚歌','sì miàn chǔ gē','si','ge','项羽被困垓下，夜闻四面汉军唱楚歌，以为楚地尽失。军心一散，霸业成空。','项羽被困垓下，夜闻四面汉军唱楚歌，以为楚地尽失。军心一散，霸业成空。','《史记·项羽本纪》'],
+['卧薪尝胆','wò xīn cháng dǎn','wo','dan','勾践败后睡柴草、尝苦胆，励精图治终复国。能吃苦中苦，方为人上人。','勾践败后睡柴草、尝苦胆，励精图治终复国。能吃苦中苦，方为人上人。','《史记·越王勾践世家》'],
+['望梅止渴','wàng méi zhǐ kě','wang','ke','曹操行军途中士兵口渴，他说前方有梅林，众人想到酸梅口中生津。','曹操行军途中士兵口渴，他说前方有梅林，众人想到酸梅口中生津。','《世说新语·假谲》'],
+['画龙点睛','huà lóng diǎn jīng','hua','jing','张僧繇画龙不点眼睛，说点了会飞走。果然点睛后龙破壁而去。关键一笔，全篇皆活。','张僧繇画龙不点眼睛，说点了会飞走。果然点睛后龙破壁而去。关键一笔，全篇皆活。','《历代名画记》'],
+['对牛弹琴','duì niú tán qín','dui','qin','公明仪对牛弹琴，牛无动于衷。不是琴不好，而是听的对象不对。','公明仪对牛弹琴，牛无动于衷。不是琴不好，而是听的对象不对。','《庄子·齐物论》'],
+['狐假虎威','hú jiǎ hǔ wēi','hu','wei','狐狸借老虎的威风吓退百兽。仗势欺人者，威风是借来的，早晚要还。','狐狸借老虎的威风吓退百兽。仗势欺人者，威风是借来的，早晚要还。','《战国策·楚策》'],
+['鹬蚌相争','yù bàng xiāng zhēng','yu','zheng','鹬啄蚌肉，蚌夹鹬嘴，相持不下，渔翁得利。内斗不止，便宜了旁人。','鹬啄蚌肉，蚌夹鹬嘴，相持不下，渔翁得利。内斗不止，便宜了旁人。','《战国策·燕策》'],
+['螳螂捕蝉','táng láng bǔ chán','tang','chan','螳螂捕蝉，黄雀在后。只顾眼前利益，往往忘了身后的危险。','螳螂捕蝉，黄雀在后。只顾眼前利益，往往忘了身后的危险。','《说苑·正谏》'],
+['愚公移山','yú gōng yí shān','yu','shan','愚公决心搬走门前大山，虽被嘲笑仍坚持不懈，终感动天帝。心诚则金石为开。','愚公决心搬走门前大山，虽被嘲笑仍坚持不懈，终感动天帝。心诚则金石为开。','《列子·汤问》'],
+['精卫填海','jīng wèi tián hǎi','jing','hai','炎帝之女溺于东海，化为精卫鸟衔石填海。意志坚定，虽千万年不悔。','炎帝之女溺于东海，化为精卫鸟衔石填海。意志坚定，虽千万年不悔。','《山海经·北山经》'],
+['夸父逐日','kuā fù zhú rì','kua','ri','夸父追赶太阳，渴死途中，手杖化为桃林。追逐梦想的失败，也是壮丽的一生。','夸父追赶太阳，渴死途中，手杖化为桃林。追逐梦想的失败，也是壮丽的一生。','《山海经·海外北经》'],
+['掩卷沉思','yǎn juǎn chén sī','yan','si','合上书卷默默思考。学而不思则罔，真正的收获常在掩卷之后。','合上书卷默默思考。学而不思则罔，真正的收获常在掩卷之后。','常用语'],
+['开卷有益','kāi juàn yǒu yì','kai','yi','宋太宗每日看《太平御览》，即使政务繁忙也要补上前一天。读书总有益处。','宋太宗每日看《太平御览》，即使政务繁忙也要补上前一天。读书总有益处。','宋·王辟之《渑水燕谈录》'],
+['手不释卷','shǒu bù shì juàn','shou','juan','吕蒙在军中仍手不释卷，终成学识渊博之将。时间像海绵里的水，挤一挤总有。','吕蒙在军中仍手不释卷，终成学识渊博之将。时间像海绵里的水，挤一挤总有。','《三国志·吴志》'],
+['韦编三绝','wéi biān sān jué','wei','jue','孔子反复读《周易》，把编竹简的皮绳翻断了三次。好书值得反复咀嚼。','孔子反复读《周易》，把编竹简的皮绳翻断了三次。好书值得反复咀嚼。','《史记·孔子世家》'],
+['悬梁刺股','xuán liáng cì gǔ','xuan','gu','孙敬把头发系在梁上，苏秦用锥子刺大腿，以防瞌睡。刻苦到极致，自有回报。','孙敬把头发系在梁上，苏秦用锥子刺大腿，以防瞌睡。刻苦到极致，自有回报。','《战国策·秦策》'],
+['囊萤映雪','náng yíng yìng xuě','nang','xue','车胤用萤火虫照明读书，孙康借雪光苦读。条件再差，也挡不住想学的心。','车胤用萤火虫照明读书，孙康借雪光苦读。条件再差，也挡不住想学的心。','《晋书·车胤传》'],
+['凿壁偷光','záo bì tōu guāng','zao','guang','匡衡家贫，凿穿墙壁借邻家灯光读书。微光也可照亮整个人生。','匡衡家贫，凿穿墙壁借邻家灯光读书。微光也可照亮整个人生。','《西京杂记》'],
+['程门立雪','chéng mén lì xuě','cheng','xue','杨时在雪中侍立程颐门外求教。尊师重道，是求学最真诚的姿态。','杨时在雪中侍立程颐门外求教。尊师重道，是求学最真诚的姿态。','《宋史·杨时传》'],
+['不耻下问','bù chǐ xià wèn','bu','wen','孔子说敏而好学、不耻下问。向不如自己的人请教不丢脸，不懂装懂才丢脸。','孔子说敏而好学、不耻下问。向不如自己的人请教不丢脸，不懂装懂才丢脸。','《论语·公冶长》'],
+['温故知新','wēn gù zhī xīn','wen','xin','孔子说温习旧知识能得到新体会。学过的东西反复咀嚼，常有新发现。','孔子说温习旧知识能得到新体会。学过的东西反复咀嚼，常有新发现。','《论语·为政》'],
+['学而不厌','xué ér bù yàn','xue','yan','孔子说自己学习从不满足。求知若渴的人，永远觉得自己不够。','孔子说自己学习从不满足。求知若渴的人，永远觉得自己不够。','《论语·述而》'],
+['诲人不倦','huì rén bù juàn','hui','juan','孔子教导别人从不厌倦。真正的好老师，是把耐心给学生的人。','孔子教导别人从不厌倦。真正的好老师，是把耐心给学生的人。','《论语·述而》'],
+['择善而从','zé shàn ér cóng','ze','cong','孔子说选择别人的优点去学习。看见好处就学，是进步最快的方式。','孔子说选择别人的优点去学习。看见好处就学，是进步最快的方式。','《论语·述而》'],
+['见贤思齐','jiàn xián sī qí','jian','qi','见到贤人就想向他看齐。榜样是最好的教科书。','见到贤人就想向他看齐。榜样是最好的教科书。','《论语·里仁》'],
+['三省吾身','sān xǐng wú shēn','san','shen','曾子每日多次反省自己。向内审视，是修养最踏实的功夫。','曾子每日多次反省自己。向内审视，是修养最踏实的功夫。','《论语·学而》'],
+['吾日三省','wú rì sān shěng','wu','sheng','曾子每天从忠、信、习三方面检查自己。自律的人最自由。','曾子每天从忠、信、习三方面检查自己。自律的人最自由。','《论语·学而》'],
+['言而有信','yán ér yǒu xìn','yan','xin','与朋友交往，说话算数。诚信是立身之本，失去就难以挽回。','与朋友交往，说话算数。诚信是立身之本，失去就难以挽回。','《论语·学而》'],
+['一诺千金','yí nuò qiān jīn','yi','jin','季布一诺重于千金。答应了就要做到，这是江湖最硬的规矩。','季布一诺重于千金。答应了就要做到，这是江湖最硬的规矩。','《史记·季布栾布列传》'],
+['君子一言','jūn zǐ yī yán','jun','yan','君子说出口的话，驷马难追。言语有重量，说话要负责。','君子说出口的话，驷马难追。言语有重量，说话要负责。','《论语·颜渊》'],
+['驷马难追','sì mǎ nán zhuī','si','zhui','一句话说出口，四匹马拉的车也追不回。所以开口之前，先想三分。','一句话说出口，四匹马拉的车也追不回。所以开口之前，先想三分。','《论语·颜渊》'],
+['金玉良言','jīn yù liáng yán','jin','yan','像金玉一样珍贵的话。好话不多，却能让人受益一生。','像金玉一样珍贵的话。好话不多，却能让人受益一生。','元·王实甫《西厢记》'],
+['苦口婆心','kǔ kǒu pó xīn','ku','xin','像母亲一样耐心反复劝告。话虽不顺耳，用心却是好的。','像母亲一样耐心反复劝告。话虽不顺耳，用心却是好的。','《宋史·赵普传》'],
+['语重心长','yǔ zhòng xīn cháng','yu','chang','话语恳切，情意深长。长辈的叮嘱，往往藏着岁月沉淀的智慧。','话语恳切，情意深长。长辈的叮嘱，往往藏着岁月沉淀的智慧。','常用语'],
+['循循善诱','xún xún shàn yòu','xun','you','孔子善于一步步引导学生。好的教育不是灌满一桶水，而是点燃一把火。','孔子善于一步步引导学生。好的教育不是灌满一桶水，而是点燃一把火。','《论语·子罕》'],
+['因材施教','yīn cái shī jiào','yin','jiao','孔子对不同学生给予不同教导。一把钥匙开一把锁，教育贵在懂人。','孔子对不同学生给予不同教导。一把钥匙开一把锁，教育贵在懂人。','《论语·先进》'],
+['有教无类','yǒu jiào wú lèi','you','lei','孔子说人人都可以接受教育，不分贵贱。教育的本质是点燃，不是筛选。','孔子说人人都可以接受教育，不分贵贱。教育的本质是点燃，不是筛选。','《论语·卫灵公》'],
+['教学相长','jiào xué xiāng zhǎng','jiao','zhang','教和学互相促进。教别人的过程，往往让自己理解得更深。','教和学互相促进。教别人的过程，往往让自己理解得更深。','《礼记·学记》'],
+['循序渐进','xún xù jiàn jìn','xun','jin','学习按顺序一步步深入。欲速则不达，扎实比快更重要。','学习按顺序一步步深入。欲速则不达，扎实比快更重要。','《论语·子罕》'],
+['由浅入深','yóu qiǎn rù shēn','you','shen','从浅显处入手，逐步深入。万丈高楼平地起，基础最要紧。','从浅显处入手，逐步深入。万丈高楼平地起，基础最要紧。','常用语'],
+['触类旁通','chù lèi páng tōng','chu','tong','掌握一类事物的规律，就能通晓其他。学习的捷径，是把知识连成网。','掌握一类事物的规律，就能通晓其他。学习的捷径，是把知识连成网。','《周易·系辞》'],
+['博闻强记','bó wén qiáng jì','bo','ji','见闻广博，记忆力强。才华背后，往往是长期积累的苦功。','见闻广博，记忆力强。才华背后，往往是长期积累的苦功。','《史记·屈原贾生列传》'],
+['博学多闻','bó xué duō wén','bo','wen','学问广博，见闻丰富。读书万卷，行路万里，眼界自然不同。','学问广博，见闻丰富。读书万卷，行路万里，眼界自然不同。','《荀子·劝学》'],
+['才高八斗','cái gāo bā dǒu','cai','dou','谢灵运说曹植独占八斗才华。才华横溢的人，世所罕见。','谢灵运说曹植独占八斗才华。才华横溢的人，世所罕见。','《世说新语·文学》'],
+['学富五车','xué fù wǔ chē','xue','che','惠施读书五车。形容读书多、学问深。不过书多不等于智慧多。','惠施读书五车。形容读书多、学问深。不过书多不等于智慧多。','《庄子·天下》'],
+['出口成章','chū kǒu chéng zhāng','chu','zhang','曹植七步成诗，文思敏捷。腹有诗书气自华，说话自然有章法。','曹植七步成诗，文思敏捷。腹有诗书气自华，说话自然有章法。','《三国志·魏志》'],
+['妙笔生花','miào bǐ shēng huā','miao','hua','李白少时梦见笔头生花，从此才华横溢。想象力是创作的根。','李白少时梦见笔头生花，从此才华横溢。想象力是创作的根。','《开元天宝遗事》'],
+['文思泉涌','wén sī quán yǒng','wen','yong','写文章的思路如泉水涌出。积累够了，灵感自然来。','写文章的思路如泉水涌出。积累够了，灵感自然来。','常用语'],
+['一挥而就','yī huī ér jiù','yi','jiu','文思敏捷，一动笔就写成。台上一分钟，台下十年功。','文思敏捷，一动笔就写成。台上一分钟，台下十年功。','《宋史·文天祥传》'],
+['咬文嚼字','yǎo wén jiáo zì','yao','zi','过分推敲字句。严谨是好事，但过分计较就失了大局。','过分推敲字句。严谨是好事，但过分计较就失了大局。','元·乔吉《水仙子》'],
+['字斟句酌','zì zhēn jù zhuó','zi','zhuo','每个字每句话都仔细推敲。好文章是改出来的。','每个字每句话都仔细推敲。好文章是改出来的。','常用语'],
+['精益求精','jīng yì qiú jīng','jing','jing','已经很好，还求更好。工匠精神，就是把九十分做到九十九分。','已经很好，还求更好。工匠精神，就是把九十分做到九十九分。','《论语·学而》'],
+['一丝不苟','yī sī bù gǒu','yi','gou','做事认真，连最细微处也不马虎。细节决定成败。','做事认真，连最细微处也不马虎。细节决定成败。','清·吴敬梓《儒林外史》'],
+['废寝忘食','fèi qǐn wàng shí','fei','shi','顾不得睡觉吃饭。专注到忘记时间，是成就大事的状态。','顾不得睡觉吃饭。专注到忘记时间，是成就大事的状态。','《列子·仲尼》'],
+['夜以继日','yè yǐ jì rì','ye','ri','白天接着黑夜。珍惜时间的人，总能在别人休息时多走一程。','白天接着黑夜。珍惜时间的人，总能在别人休息时多走一程。','《庄子·天下》'],
+['争分夺秒','zhēng fēn duó miǎo','zheng','miao','一分一秒都要争取。时间对每个人公平，差别在于如何利用。','一分一秒都要争取。时间对每个人公平，差别在于如何利用。','常用语'],
+['只争朝夕','zhǐ zhēng zhāo xī','zhi','xi','抓紧眼前的每一刻。拖延是最昂贵的成本。','抓紧眼前的每一刻。拖延是最昂贵的成本。','毛泽东《满江红》'],
+['脚踏实地','jiǎo tà shí dì','jiao','di','做事踏实认真，不浮躁。千里之行，始于足下。','做事踏实认真，不浮躁。千里之行，始于足下。','宋·邵雍《邵氏闻见录》'],
+['实事求是','shí shì qiú shì','shi','shi','从实际情况出发，探求规律。说真话、办实事，是最朴素的态度。','从实际情况出发，探求规律。说真话、办实事，是最朴素的态度。','《汉书·河间献王传》'],
+['知行合一','zhī xíng hé yī','zhi','yi','认识与行动统一。懂得道理不难，难的是真正去做。','认识与行动统一。懂得道理不难，难的是真正去做。','明·王守仁《传习录》'],
+['身体力行','shēn tǐ lì xíng','shen','xing','亲身体验并努力实践。道理听来空，走过才算数。','亲身体验并努力实践。道理听来空，走过才算数。','《淮南子·氾论训》'],
+['言出法随','yán chū fǎ suí','yan','sui','话一出口就像法律一样有效。说话有分量，是因为做事有担当。','话一出口就像法律一样有效。说话有分量，是因为做事有担当。','常用语'],
+['令行禁止','lìng xíng jìn zhǐ','ling','zhi','命令执行，禁令停止。管理的关键，在于说到做到。','命令执行，禁令停止。管理的关键，在于说到做到。','《管子·立政》'],
+['雷厉风行','léi lì fēng xíng','lei','xing','像雷一样猛烈，像风一样迅速。果断高效，是成事者的气质。','像雷一样猛烈，像风一样迅速。果断高效，是成事者的气质。','唐·韩愈《祭鳄鱼文》'],
+['毫不犹豫','háo bù yóu yù','hao','yu','一点也不犹豫。果断不是鲁莽，而是想清楚后的坚决。','一点也不犹豫。果断不是鲁莽，而是想清楚后的坚决。','常用语'],
+['勇往直前','yǒng wǎng zhí qián','yong','qian','勇敢地一直向前。真正的勇敢，是明知艰难仍向前走。','勇敢地一直向前。真正的勇敢，是明知艰难仍向前走。','宋·朱熹《朱子语类》'],
+['披荆斩棘','pī jīng zhǎn jí','pi','ji','拨开荆棘开辟道路。创业者走的，从来都不是现成的路。','拨开荆棘开辟道路。创业者走的，从来都不是现成的路。','《后汉书·冯异传》'],
+['筚路蓝缕','bì lù lán lǚ','bi','lv','驾着柴车、穿着破衣开辟山林。创业维艰，后人当珍惜。','驾着柴车、穿着破衣开辟山林。创业维艰，后人当珍惜。','《左传·宣公十二年》'],
+['艰苦奋斗','jiān kǔ fèn dòu','jian','dou','不怕艰难，努力奋斗。物质匮乏的年代，精神格外富有。','不怕艰难，努力奋斗。物质匮乏的年代，精神格外富有。','常用语'],
+['自力更生','zì lì gēng shēng','zi','sheng','靠自己的力量把事情办好。求人不如求己，独立才有尊严。','靠自己的力量把事情办好。求人不如求己，独立才有尊严。','常用语'],
+['发愤图强','fā fèn tú qiáng','fa','qiang','下定决心努力谋求强盛。知耻而后勇，是民族的气节。','下定决心努力谋求强盛。知耻而后勇，是民族的气节。','《史记·越王勾践世家》'],
+['励精图治','lì jīng tú zhì','li','zhi','振奋精神，力求治理好国家。励精图治的君主，往往成就盛世。','振奋精神，力求治理好国家。励精图治的君主，往往成就盛世。','《汉书·魏相传》'],
+['兢兢业业','jīng jīng yè yè','jing','ye','做事小心谨慎、勤恳踏实。把平凡的事做好，就是不平凡。','做事小心谨慎、勤恳踏实。把平凡的事做好，就是不平凡。','《诗经·大雅》'],
+['勤勤恳恳','qín qín kěn kěn','qin','ken','勤劳踏实，不懈怠。所有的好运，都是努力的另一种说法。','勤劳踏实，不懈怠。所有的好运，都是努力的另一种说法。','常用语'],
+['任劳任怨','rèn láo rèn yuàn','ren','yuan','做事不辞辛苦，不怕别人埋怨。承担得多，成就才大。','做事不辞辛苦，不怕别人埋怨。承担得多，成就才大。','《汉书·石显传》'],
+['默默无闻','mò mò wú wén','mo','wen','无声无息，不为人知。许多伟大，都始于无人喝彩的坚持。','无声无息，不为人知。许多伟大，都始于无人喝彩的坚持。','《晋书·祖纳传》'],
+['无私奉献','wú sī fèng xiàn','wu','xian','不求回报地付出。世界上有很多光，来自不求回报的人。','不求回报地付出。世界上有很多光，来自不求回报的人。','常用语'],
+['舍己为人','shě jǐ wèi rén','she','ren','牺牲自己利益帮助他人。这种人，是黑暗里主动燃起的灯。','牺牲自己利益帮助他人。这种人，是黑暗里主动燃起的灯。','《论语·先进》'],
+['拔刀相助','bá dāo xiāng zhù','ba','zhu','见人受欺拔出刀来相助。路见不平一声吼，是江湖的侠气。','见人受欺拔出刀来相助。路见不平一声吼，是江湖的侠气。','元·马致远《陈抟高卧》'],
+['侠肝义胆','xiá gān yì dǎn','xia','dan','侠义心肠，见义勇为。侠之大者，为国为民。','侠义心肠，见义勇为。侠之大者，为国为民。','常用语'],
+['光明磊落','guāng míng lěi luò','guang','luo','心地光明，行为正大。坦荡的人，睡觉都踏实。','心地光明，行为正大。坦荡的人，睡觉都踏实。','《晋书·石勒载记》'],
+['堂堂正正','táng táng zhèng zhèng','tang','zheng','光明正大，不偏不倚。堂堂正正做人，是做人最高的标准。','光明正大，不偏不倚。堂堂正正做人，是做人最高的标准。','《孙子兵法·军争篇》'],
+['顶天立地','dǐng tiān lì dì','ding','di','头顶天脚踏地，形象高大。做人要有点骨气，站直了别趴下。','头顶天脚踏地，形象高大。做人要有点骨气，站直了别趴下。','元·纪君祥《赵氏孤儿》'],
+['威武不屈','wēi wǔ bù qū','wei','qu','强暴的压力不能使之屈服。富贵不能淫，贫贱不能移，威武不能屈。','强暴的压力不能使之屈服。富贵不能淫，贫贱不能移，威武不能屈。','《孟子·滕文公下》'],
+['宁死不屈','nìng sǐ bù qū','ning','qu','宁可死也不屈服。气节比生命更重，是硬汉的脊梁。','宁可死也不屈服。气节比生命更重，是硬汉的脊梁。','常用语'],
+['坚贞不屈','jiān zhēn bù qū','jian','qu','坚守节操，绝不屈服。真正的信仰，经得起最严酷的考验。','坚守节操，绝不屈服。真正的信仰，经得起最严酷的考验。','《后汉书·冯异传》'],
+['视死如归','shì sǐ rú guī','shi','gui','把死看得像回家一样平常。为国赴难者，早已把生死置之度外。','把死看得像回家一样平常。为国赴难者，早已把生死置之度外。','《管子·小匡》'],
+['舍生取义','shě shēng qǔ yì','she','yi','为正义而牺牲生命。鱼与熊掌不可兼得，舍生而取义者也。','为正义而牺牲生命。鱼与熊掌不可兼得，舍生而取义者也。','《孟子·告子上》'],
+['成仁取义','chéng rén qǔ yì','cheng','yi','为正义事业而牺牲。杀身成仁，舍生取义，是儒者的最高境界。','为正义事业而牺牲。杀身成仁，舍生取义，是儒者的最高境界。','《论语·卫灵公》'],
+['大义凛然','dà yì lǐn rán','da','ran','为正义而表现出的严峻不可侵犯的样子。正气在身，自然令人敬畏。','为正义而表现出的严峻不可侵犯的样子。正气在身，自然令人敬畏。','宋·曹辅《唐颜文忠公新庙记》'],
+['浩然正气','hào rán zhèng qì','hao','qi','正大刚直的气势。养浩然之气，是孟子给读书人的精神底色。','正大刚直的气势。养浩然之气，是孟子给读书人的精神底色。','《孟子·公孙丑上》'],
+['从容就义','cóng róng jiù yì','cong','yi','镇定自若地为正义牺牲。面对死亡仍从容，是真正的勇者。','镇定自若地为正义牺牲。面对死亡仍从容，是真正的勇者。','《宋史·文天祥传》'],
+['惊天动地','jīng tiān dòng dì','jing','di','形容声音大或事业伟大。有些事，发生时就注定要写进历史。','形容声音大或事业伟大。有些事，发生时就注定要写进历史。','唐·白居易《游悟真寺》'],
+['气势磅礴','qì shì páng bó','qi','bo','气势盛大雄伟。山河壮阔，人心也需要这样的气象。','气势盛大雄伟。山河壮阔，人心也需要这样的气象。','常用语'],
+['波澜壮阔','bō lán zhuàng kuò','bo','kuo','水面辽阔，比喻声势雄壮。时代的洪流，从来都不是平静的。','水面辽阔，比喻声势雄壮。时代的洪流，从来都不是平静的。','南朝·鲍照《登大雷岸与妹书》'],
+['排山倒海','pái shān dǎo hǎi','pai','hai','推开山，翻倒海。形容力量强盛，声势浩大。','推开山，翻倒海。形容力量强盛，声势浩大。','《晋书·孙绰传》'],
+['气吞山河','qì tūn shān hé','qi','he','气势可以吞没山河。豪气干云的人，言语自带风雷。','气势可以吞没山河。豪气干云的人，言语自带风雷。','元·金仁杰《追韩信》'],
+['叱咤风云','chì zhà fēng yún','chi','yun','一声呼喝、一声怒叱，风云变色。形容威力极大。','一声呼喝、一声怒叱，风云变色。形容威力极大。','《梁书·简文帝纪》'],
+['所向披靡','suǒ xiàng pī mǐ','suo','mi','风吹到的地方草木倒伏，比喻力量所到之处一切障碍全被扫除。','风吹到的地方草木倒伏，比喻力量所到之处一切障碍全被扫除。','《史记·项羽本纪》'],
+['势如破竹','shì rú pò zhú','shi','zhu','形势像劈竹子一样，头几节劈开后，下面都迎刃而解。','形势像劈竹子一样，头几节劈开后，下面都迎刃而解。','《晋书·杜预传》'],
+['所向无敌','suǒ xiàng wú dí','suo','di','军队所到之处没有敌手。真正的无敌，是心中有信。','军队所到之处没有敌手。真正的无敌，是心中有信。','《三国志·吴志》'],
+['战无不胜','zhàn wú bù shèng','zhan','sheng','没有打不赢的仗。常胜背后，是平时的千锤百炼。','没有打不赢的仗。常胜背后，是平时的千锤百炼。','《战国策·齐策》'],
+['攻无不克','gōng wú bù kè','gong','ke','没有攻不下来的。上下同心，其利断金。','没有攻不下来的。上下同心，其利断金。','《战国策·秦策》'],
+['旗开得胜','qí kāi dé shèng','qi','sheng','刚一打开旗帜进入战斗就取得胜利。好的开始，是成功的一半。','刚一打开旗帜进入战斗就取得胜利。好的开始，是成功的一半。','元·关汉卿《五侯宴》'],
+['凯旋而归','kǎi xuán ér guī','kai','gui','胜利归来。归来时的欢呼，属于每一个付出的人。','胜利归来。归来时的欢呼，属于每一个付出的人。','常用语'],
+['功成名遂','gōng chéng míng suì','gong','sui','功业成就，名声也随之而来。功成身退，是更高的智慧。','功业成就，名声也随之而来。功成身退，是更高的智慧。','《史记·范雎蔡泽列传》'],
+['衣锦还乡','yì jǐn huán xiāng','yi','xiang','富贵后回到故乡。功成名就时，最想回去的地方还是出发的地方。','富贵后回到故乡。功成名就时，最想回去的地方还是出发的地方。','《史记·项羽本纪》'],
+['光宗耀祖','guāng zōng yào zǔ','guang','zu','为宗族争光，使祖先显耀。中国人的成就，从来与家族相连。','为宗族争光，使祖先显耀。中国人的成就，从来与家族相连。','元·石君宝《曲江池》'],
+['扬眉吐气','yáng méi tǔ qì','yang','qi','扬起眉头，吐出胸中闷气。压抑久了，一朝舒展格外痛快。','扬起眉头，吐出胸中闷气。压抑久了，一朝舒展格外痛快。','唐·李白《与韩荆州书》'],
+['志得意满','zhì dé yì mǎn','zhi','man','志向实现，心意满足。人生得意时，别忘了来路。','志向实现，心意满足。人生得意时，别忘了来路。','《初刻拍案惊奇》'],
+['神采飞扬','shén cǎi fēi yáng','shen','yang','神情饱满，容光焕发。人逢喜事精神爽，由内而外藏不住。','神情饱满，容光焕发。人逢喜事精神爽，由内而外藏不住。','常用语'],
+['容光焕发','róng guāng huàn fā','rong','fa','脸上的光彩四射。状态最好的时候，连岁月都显得温柔。','脸上的光彩四射。状态最好的时候，连岁月都显得温柔。','常用语'],
+['精神抖擞','jīng shén dǒu sǒu','jing','sou','精神振奋。抖擞精神再出发，什么时候都不晚。','精神振奋。抖擞精神再出发，什么时候都不晚。','宋·陆游《赠道友》'],
+['龙腾虎跃','lóng téng hǔ yuè','long','yue','龙飞腾，虎跳跃。形容动作矫健有力，气氛热烈。','龙飞腾，虎跳跃。形容动作矫健有力，气氛热烈。','唐·严从《拟三国名臣赞序》'],
+['虎虎生威','hǔ hǔ shēng wēi','hu','wei','像老虎一样有威势。精气神足了，自然让人不敢小瞧。','像老虎一样有威势。精气神足了，自然让人不敢小瞧。','常用语'],
+['朝气蓬勃','zhāo qì péng bó','zhao','bo','充满生命的活力。年轻不是年龄，是心态。','充满生命的活力。年轻不是年龄，是心态。','常用语'],
+['风华正茂','fēng huá zhèng mào','feng','mao','风采才华正盛。青春最好的模样，是眼里有光。','风采才华正盛。青春最好的模样，是眼里有光。','毛泽东《沁园春·长沙》'],
+['年富力强','nián fù lì qiáng','nian','qiang','年纪轻，精力旺盛。人生黄金期，别辜负。','年纪轻，精力旺盛。人生黄金期，别辜负。','《论语·子罕》'],
+['青春焕发','qīng chūn huàn fā','qing','fa','青春的光彩重新焕发。心态年轻，人生就永远有春天。','青春的光彩重新焕发。心态年轻，人生就永远有春天。','常用语'],
+['老当益壮','lǎo dāng yì zhuàng','lao','zhuang','年纪虽老，志气更豪，干劲更足。莫道桑榆晚，为霞尚满天。','年纪虽老，志气更豪，干劲更足。莫道桑榆晚，为霞尚满天。','《后汉书·马援传》'],
+['宝刀未老','bǎo dāo wèi lǎo','bao','lao','刀虽旧仍锋利。比喻人虽老本领仍未减退。','刀虽旧仍锋利。比喻人虽老本领仍未减退。','《三国演义》'],
+['老骥伏枥','lǎo jì fú lì','lao','li','老马伏在马槽，仍想驰骋千里。烈士暮年，壮心不已。','老马伏在马槽，仍想驰骋千里。烈士暮年，壮心不已。','曹操《龟虽寿》'],
+['壮心不已','zhuàng xīn bù yǐ','zhuang','yi','雄心壮志永不停止。年龄会老，心不能老。','雄心壮志永不停止。年龄会老，心不能老。','曹操《龟虽寿》'],
+['志在千里','zhì zài qiān lǐ','zhi','li','志向在千里之外。格局大的人，不会被眼前的方寸困住。','志向在千里之外。格局大的人，不会被眼前的方寸困住。','曹操《龟虽寿》'],
+['鹏程万里','péng chéng wàn lǐ','peng','li','大鹏展翅飞万里。前程远大，是给年轻人最好的祝福。','大鹏展翅飞万里。前程远大，是给年轻人最好的祝福。','《庄子·逍遥游》'],
+['前程似锦','qián chéng shì jǐn','qian','jin','前途像锦绣一样美好。愿你所愿皆所得，所行皆坦途。','前途像锦绣一样美好。愿你所愿皆所得，所行皆坦途。','元·贾仲名《对玉梳》'],
+['锦绣前程','jǐn xiù qián chéng','jin','cheng','美好灿烂的前途。所有的努力，都会铺成这条路。','美好灿烂的前途。所有的努力，都会铺成这条路。','元·乔吉《金钱记》'],
+['一帆风顺','yī fān fēng shùn','yi','shun','船挂着满帆顺风行驶。事情非常顺利，是常见的美好祝愿。','船挂着满帆顺风行驶。事情非常顺利，是常见的美好祝愿。','唐·孟郊《送崔爽之湖南》'],
+['万事如意','wàn shì rú yì','wan','yi','一切都符合心意。新年最常见的祝福，藏着最朴素的愿望。','一切都符合心意。新年最常见的祝福，藏着最朴素的愿望。','常用语'],
+['心想事成','xīn xiǎng shì chéng','xin','cheng','心里想的都能实现。愿所有的期待都不落空。','心里想的都能实现。愿所有的期待都不落空。','常用语'],
+['吉星高照','jí xīng gāo zhào','ji','zhao','吉祥之星高高照临。运气好时，连风都是顺的。','吉祥之星高高照临。运气好时，连风都是顺的。','常用语'],
+['趋吉避凶','qū jí bì xiōng','qu','xiong','趋向吉祥，避开凶险。趋利避害是人的本能，也是智慧。','趋向吉祥，避开凶险。趋利避害是人的本能，也是智慧。','《周易》'],
+['逢凶化吉','féng xiōng huà jí','feng','ji','遇到凶险转化为吉祥。好心态能改变事情的走向。','遇到凶险转化为吉祥。好心态能改变事情的走向。','元·王实甫《西厢记》'],
+['化险为夷','huà xiǎn wéi yí','hua','yi','使危险变成平安。临危不乱，才有转圜的余地。','使危险变成平安。临危不乱，才有转圜的余地。','唐·韩云卿《平蛮颂序》'],
+['转危为安','zhuǎn wēi wéi ān','zhuan','an','从危险转为平安。山重水复疑无路，柳暗花明又一村。','从危险转为平安。山重水复疑无路，柳暗花明又一村。','常用语'],
+['绝处逢生','jué chù féng shēng','jue','sheng','在绝望的境地中找到生路。真正的绝望，往往孕育着新的开始。','在绝望的境地中找到生路。真正的绝望，往往孕育着新的开始。','元·关汉卿《蝴蝶梦》'],
+['死里逃生','sǐ lǐ táo shēng','si','sheng','从极危险的境地中逃脱，侥幸活命。经历过的人更懂活着的意义。','从极危险的境地中逃脱，侥幸活命。经历过的人更懂活着的意义。','元·王实甫《西厢记》'],
+['劫后余生','jié hòu yú shēng','jie','sheng','灾难之后幸存下来。劫后余生的人，往往更懂得珍惜。','灾难之后幸存下来。劫后余生的人，往往更懂得珍惜。','常用语'],
+['九死一生','jiǔ sǐ yì shēng','jiu','sheng','形容经历极大危险而幸存。十死无一生的边缘，挣扎出一条活路。','形容经历极大危险而幸存。十死无一生的边缘，挣扎出一条活路。','屈原《离骚》'],
+['危在旦夕','wēi zài dàn xī','wei','xi','危险就在早晚之间。形势紧迫，必须立刻行动。','危险就在早晚之间。形势紧迫，必须立刻行动。','《三国志·吴志》'],
+['迫在眉睫','pò zài méi jié','po','jie','逼近眼前。事情紧急到不能再拖。','逼近眼前。事情紧急到不能再拖。','《列子·仲尼》'],
+['刻不容缓','kè bù róng huǎn','ke','huan','片刻也不能拖延。时间就是生命，说的就是这种时刻。','片刻也不能拖延。时间就是生命，说的就是这种时刻。','清·李汝珍《镜花缘》'],
+['燃眉之急','rán méi zhī jí','ran','ji','火烧眉毛那样的紧急。救急如救火，容不得慢条斯理。','火烧眉毛那样的紧急。救急如救火，容不得慢条斯理。','《三国志·吴志》'],
+['当务之急','dāng wù zhī jí','dang','ji','当前最急迫的事。善于抓重点的人，不会被琐事淹没。','当前最急迫的事。善于抓重点的人，不会被琐事淹没。','《孟子·尽心上》'],
+['举足轻重','jǔ zú qīng zhòng','ju','zhong','只要脚移动一下，就会影响两边的轻重。地位重要，一言一行都有分量。','只要脚移动一下，就会影响两边的轻重。地位重要，一言一行都有分量。','《后汉书·窦融传》'],
+['至关重要','zhì guān zhòng yào','zhi','yao','极其重要，关系全局。关键时刻，一个决定改变一切。','极其重要，关系全局。关键时刻，一个决定改变一切。','常用语'],
+['生死攸关','shēng sǐ yōu guān','sheng','guan','关系到生和死。决定命运的时刻，容不得半点马虎。','关系到生和死。决定命运的时刻，容不得半点马虎。','常用语'],
+['事关重大','shì guān zhòng dà','shi','da','事情关系重大。谨慎对待，是因为责任在肩。','事情关系重大。谨慎对待，是因为责任在肩。','常用语'],
+['慎之又慎','shèn zhī yòu shèn','shen','shen','谨慎而又谨慎。越是大事，越要小心翼翼。','谨慎而又谨慎。越是大事，越要小心翼翼。','常用语'],
+['小心翼翼','xiǎo xīn yì yì','xiao','yi','举动十分谨慎，丝毫不敢疏忽。像捧着易碎的瓷器走路。','举动十分谨慎，丝毫不敢疏忽。像捧着易碎的瓷器走路。','《诗经·大雅》'],
+['如履薄冰','rú lǚ bó bīng','ru','bing','像走在薄冰上。战战兢兢，如临深渊，如履薄冰。','像走在薄冰上。战战兢兢，如临深渊，如履薄冰。','《诗经·小雅》'],
+['如临深渊','rú lín shēn yuān','ru','yuan','好像面临深渊。心存敬畏，才能行稳致远。','好像面临深渊。心存敬畏，才能行稳致远。','《诗经·小雅》'],
+['战战兢兢','zhàn zhàn jīng jīng','zhan','jing','形容非常害怕而微微发抖。敬畏之心，是做人的护身符。','形容非常害怕而微微发抖。敬畏之心，是做人的护身符。','《诗经·小雅》'],
+['恐惧不安','kǒng jù bù ān','kong','an','心中害怕，坐立不安。心乱则万事皆乱。','心中害怕，坐立不安。心乱则万事皆乱。','常用语'],
+['忐忑不安','tǎn tè bù ān','tan','an','心神不定。心里七上八下，事情还没发生就先乱了。','心神不定。心里七上八下，事情还没发生就先乱了。','常用语'],
+['坐立不安','zuò lì bù ān','zuo','an','坐着站着都不安稳。心里有事，怎么都静不下来。','坐着站着都不安稳。心里有事，怎么都静不下来。','《水浒传》'],
+['心急如焚','xīn jí rú fén','xin','fen','心里急得像火烧。再急也要冷静，慌乱解决不了问题。','心里急得像火烧。再急也要冷静，慌乱解决不了问题。','元·王实甫《西厢记》'],
+['心乱如麻','xīn luàn rú má','xin','ma','心里乱得像一团麻。乱的时候，先停下来理一理。','心里乱得像一团麻。乱的时候，先停下来理一理。','元·乔吉《水仙子》'],
+['忧心忡忡','yōu xīn chōng chōng','you','chong','心事重重，非常忧愁。把忧虑说出来，就轻了一半。','心事重重，非常忧愁。把忧虑说出来，就轻了一半。','《诗经·召南》'],
+['心事重重','xīn shì chóng chóng','xin','chong','心里挂着很多事情。成年人的世界，没有容易二字。','心里挂着很多事情。成年人的世界，没有容易二字。','常用语'],
+['闷闷不乐','mèn mèn bù lè','men','le','心情不舒畅，心烦。情绪需要出口，别一直憋着。','心情不舒畅，心烦。情绪需要出口，别一直憋着。','《三国演义》'],
+['郁郁寡欢','yù yù guǎ huān','yu','huan','闷闷不乐，很少欢乐。长期低落，要学会给自己松绑。','闷闷不乐，很少欢乐。长期低落，要学会给自己松绑。','《楚辞》'],
+['黯然神伤','àn rán shén shāng','an','shang','心神沮丧，神情忧伤。有些难过，只适合一个人消化。','心神沮丧，神情忧伤。有些难过，只适合一个人消化。','南朝·江淹《别赋》'],
+['触景生情','chù jǐng shēng qíng','chu','qing','看到眼前景象而激起某种感情。触景生情，是记忆在敲门。','看到眼前景象而激起某种感情。触景生情，是记忆在敲门。','元·孟称舜《娇红记》'],
+['感同身受','gǎn tóng shēn shòu','gan','shou','心里很感激，就像自己亲身领受一样。后来多指虽未经历却能体会。','心里很感激，就像自己亲身领受一样。后来多指虽未经历却能体会。','《晚清文学丛钞》'],
+['设身处地','shè shēn chǔ dì','she','di','设想自己处在别人的境地。换位思考，是理解他人的开始。','设想自己处在别人的境地。换位思考，是理解他人的开始。','《礼记·中庸》'],
+['将心比心','jiāng xīn bǐ xīn','jiang','xin','拿自己的心去比照别人的心。己所不欲，勿施于人。','拿自己的心去比照别人的心。己所不欲，勿施于人。','宋·朱熹《朱子语类》'],
+['推己及人','tuī jǐ jí rén','tui','ren','用自己的心意去推想别人的心意。仁恕之道，由此而生。','用自己的心意去推想别人的心意。仁恕之道，由此而生。','《论语·卫灵公》'],
+['以己度人','yǐ jǐ duó rén','yi','ren','用自己的想法去猜度别人。有时准确，有时是偏见。','用自己的想法去猜度别人。有时准确，有时是偏见。','《汉书·韩安国传》'],
+['善解人意','shàn jiě rén yì','shan','yi','很能体谅人，很能体贴人。和被理解相比，被爱是次要的。','很能体谅人，很能体贴人。和被理解相比，被爱是次要的。','常用语'],
+['体贴入微','tǐ tiē rù wēi','ti','wei','对人照顾得非常细致周到。细节里的温柔，最打动人。','对人照顾得非常细致周到。细节里的温柔，最打动人。','清·吴趼人《二十年目睹之怪现状》'],
+['无微不至','wú wēi bù zhì','wu','zhi','无论如何细微，都能周全照应。遍访人间温暖，不过这四个字。','无论如何细微，都能周全照应。遍访人间温暖，不过这四个字。','宋·魏了翁《辞免督视军马乞参赞军务札子》'],
+['问寒问暖','wèn hán wèn nuǎn','wen','nuan','形容对别人的生活十分关切。家常里的关心，最抚凡人心。','形容对别人的生活十分关切。家常里的关心，最抚凡人心。','常用语'],
+['嘘寒问暖','xū hán wèn nuǎn','xu','nuan','形容对人的生活十分关切。有人问你粥可温，是莫大的幸福。','形容对人的生活十分关切。有人问你粥可温，是莫大的幸福。','常用语'],
+['雪中送炭','xuě zhōng sòng tàn','xue','tan','在下雪天给人送炭取暖。别人最难时伸出的手，最暖。','在下雪天给人送炭取暖。别人最难时伸出的手，最暖。','宋·范成大《大雪送炭与芥隐》'],
+['锦上添花','jǐn shàng tiān huā','jin','hua','在锦缎上再绣花。好上加好，但不如雪中送炭。','在锦缎上再绣花。好上加好，但不如雪中送炭。','宋·黄庭坚《又答王庠书》'],
+['济困扶危','jì kùn fú wēi','ji','wei','救济贫困的人，扶助有危难的人。世间需要这样的善意。','救济贫困的人，扶助有危难的人。世间需要这样的善意。','元·王实甫《西厢记》'],
+['扶危济困','fú wēi jì kùn','fu','kun','扶助有危难的人，救济生活困苦的人。侠义的最高境界。','扶助有危难的人，救济生活困苦的人。侠义的最高境界。','《水浒传》'],
+['乐善好施','lè shàn hào shī','le','shi','喜欢做善事，乐于拿财物接济有困难的人。善行不需声张。','喜欢做善事，乐于拿财物接济有困难的人。善行不需声张。','《史记·乐书》'],
+['慈悲为怀','cí bēi wèi huái','ci','huai','以怜悯同情之心为根本。佛家的慈悲，是给众生的温柔。','以怜悯同情之心为根本。佛家的慈悲，是给众生的温柔。','常用语'],
+['大慈大悲','dà cí dà bēi','da','bei','佛家语，形容人心肠慈善。慈悲不是软弱，是强大的温柔。','佛家语，形容人心肠慈善。慈悲不是软弱，是强大的温柔。','《妙法莲华经》'],
+['普度众生','pǔ dù zhòng shēng','pu','sheng','佛家指广施法力使众生脱离苦海。心怀天下，是最大的慈悲。','佛家指广施法力使众生脱离苦海。心怀天下，是最大的慈悲。','《佛说无量寿经》'],
+['救死扶伤','jiù sǐ fú shāng','jiu','shang','抢救生命垂危的人，照顾受伤的人。医者仁心，务必如此。','抢救生命垂危的人，照顾受伤的人。医者仁心，务必如此。','汉·司马迁《报任少卿书》'],
+['悬壶济世','xuán hú jì shì','xuan','shi','行医救人。中医开业称悬壶，一份职业一份担当。','行医救人。中医开业称悬壶，一份职业一份担当。','《后汉书·方术列传》'],
+['妙手回春','miào shǒu huí chūn','miao','chun','医生医术高明，能把垂危病人治好。起死回生的医术，最令人敬重。','医生医术高明，能把垂危病人治好。起死回生的医术，最令人敬重。','清·李宝嘉《官场现形记》'],
+['药到病除','yào dào bìng chú','yao','chu','药一服下病就好了。医术精到，康复也快。','药一服下病就好了。医术精到，康复也快。','常用语'],
+['对症下药','duì zhèng xià yào','dui','yao','针对病症用药。解决问题，先找准症结。','针对病症用药。解决问题，先找准症结。','《三国志·魏志·华佗传》'],
+['标本兼治','biāo běn jiān zhì','biao','zhi','表面的病症和根本的病因一起治疗。解决问题要釜底抽薪。','表面的病症和根本的病因一起治疗。解决问题要釜底抽薪。','中医术语'],
+['望闻问切','wàng wén wèn qiè','wang','qie','中医诊病的四种方法。细致的观察，是准确判断的前提。','中医诊病的四种方法。细致的观察，是准确判断的前提。','《难经》'],
+['嗟来之食','jiē lái zhī shí','jie','shi','齐国饥荒，黔敖施食时喊「嗟！来食」，饥民宁可饿死也不受侮辱。尊严比食物更重。','齐国饥荒，黔敖施食时喊「嗟！来食」，饥民宁可饿死也不受侮辱。尊严比食物更重。','《礼记·檀弓》'],
+['嗤之以鼻','chī zhī yǐ bí','chi','bi','用鼻子吭声表示轻蔑。面对不屑一顾的事，连多说一句都嫌浪费。','用鼻子吭声表示轻蔑。面对不屑一顾的事，连多说一句都嫌浪费。','常用语'],
+['邯郸学步','hán dān xué bù','han','bu','燕人学赵人走路，没学会新步法，连原来的也忘了，只好爬着回家。','燕人学赵人走路，没学会新步法，连原来的也忘了，只好爬着回家。','《庄子·秋水》'],
+['东施效颦','dōng shī xiào pín','dong','pin','西施皱眉很美，东施照着皱眉反而更丑。盲目模仿，只会适得其反。','西施皱眉很美，东施照着皱眉反而更丑。盲目模仿，只会适得其反。','《庄子·天运》'],
+['郑人买履','zhèng rén mǎi lǚ','zheng','lv','郑人买鞋只信尺码不信脚，宁可相信教条也不相信实际。','郑人买鞋只信尺码不信脚，宁可相信教条也不相信实际。','《韩非子·外储说》'],
+['南辕北辙','nán yuán běi zhé','nan','zhe','要去南方却驾车往北，方向错了，马越快离目标越远。','要去南方却驾车往北，方向错了，马越快离目标越远。','《战国策·魏策》'],
+['抱薪救火','bào xīn jiù huǒ','bao','huo','用柴火去救火，火反而更大。方法错了，只会让事情更糟。','用柴火去救火，火反而更大。方法错了，只会让事情更糟。','《战国策·魏策》'],
+['唇亡齿寒','chún wáng chǐ hán','chun','han','嘴唇没了牙齿就会受寒。两国相依，一方灭亡另一方也危险。','嘴唇没了牙齿就会受寒。两国相依，一方灭亡另一方也危险。','《左传·僖公五年》'],
+['假道伐虢','jiǎ dào fá guó','jia','guo','晋国借道虞国去打虢国，回来时顺手灭了虞国。借路给敌人，等于引狼入室。','晋国借道虞国去打虢国，回来时顺手灭了虞国。借路给敌人，等于引狼入室。','《左传·僖公二年》'],
+['老马识途','lǎo mǎ shí tú','lao','tu','管仲随齐桓公迷路，放老马在前引路，果然找到归途。经验是最可靠的向导。','管仲随齐桓公迷路，放老马在前引路，果然找到归途。经验是最可靠的向导。','《韩非子·说林》'],
+['毛遂自荐','máo suì zì jiàn','mao','jian','平原君选门客，毛遂主动推荐自己，凭口才促成楚赵联盟。','平原君选门客，毛遂主动推荐自己，凭口才促成楚赵联盟。','《史记·平原君列传》'],
+['窃符救赵','qiè fú jiù zhào','qie','zhao','信陵君盗兵符救赵，果断决绝。担当需要胆识，也需要手段。','信陵君盗兵符救赵，果断决绝。担当需要胆识，也需要手段。','《史记·魏公子列传》'],
+['鸡鸣狗盗','jī míng gǒu dào','ji','dao','孟尝君靠鸡鸣狗盗之徒脱险。各有所长，关键时刻小人物也能救命。','孟尝君靠鸡鸣狗盗之徒脱险。各有所长，关键时刻小人物也能救命。','《史记·孟尝君列传》'],
+['狡兔三窟','jiǎo tù sān kū','jiao','ku','孟尝君门客冯谖为他经营三处安身之地。多留后路，才能进退自如。','孟尝君门客冯谖为他经营三处安身之地。多留后路，才能进退自如。','《战国策·齐策》'],
+['远交近攻','yuǎn jiāo jìn gōng','yuan','gong','范雎劝秦王结交远方、攻打近邻。分化对手，逐个击破。','范雎劝秦王结交远方、攻打近邻。分化对手，逐个击破。','《史记·范雎列传》'],
+['纵横捭阖','zòng héng bǎi hé','zong','he','苏秦张仪以合纵连横之术游说诸侯。审时度势，方能左右局面。','苏秦张仪以合纵连横之术游说诸侯。审时度势，方能左右局面。','《战国策》'],
+['焚书坑儒','fén shū kēng rú','fen','ru','秦始皇焚书坑儒以统一思想，虽一时见效，却失了人心。','秦始皇焚书坑儒以统一思想，虽一时见效，却失了人心。','《史记·秦始皇本纪》'],
+['揭竿而起','jiē gān ér qǐ','jie','qi','陈胜吴广斩木为兵、揭竿为旗，反抗暴秦。民心所向，匹夫一呼百应。','陈胜吴广斩木为兵、揭竿为旗，反抗暴秦。民心所向，匹夫一呼百应。','《史记·陈涉世家》'],
+['破釜沉舟','pò fǔ chén zhōu','po','zhou','项羽渡河后砸破锅、凿沉船，以必死之志大破秦军。','项羽渡河后砸破锅、凿沉船，以必死之志大破秦军。','《史记·项羽本纪》'],
+['背水一战','bèi shuǐ yī zhàn','bei','zhan','韩信背水列阵，士卒无退路反而拼死取胜。置之死地而后生。','韩信背水列阵，士卒无退路反而拼死取胜。置之死地而后生。','《史记·淮阴侯列传》'],
+['暗度陈仓','àn dù chén cāng','an','cang','韩信明修栈道迷惑敌人，暗中从陈仓小道突袭。声东击西，出奇制胜。','韩信明修栈道迷惑敌人，暗中从陈仓小道突袭。声东击西，出奇制胜。','《史记·高祖本纪》'],
+['胯下之辱','kuà xià zhī rǔ','kua','ru','韩信年少受屠夫胯下之辱，忍而不发，终成一代名将。','韩信年少受屠夫胯下之辱，忍而不发，终成一代名将。','《史记·淮阴侯列传》'],
+['一饭千金','yī fàn qiān jīn','yi','jin','韩信落魄时得漂母一饭，功成后以千金相报。滴水之恩，涌泉相报。','韩信落魄时得漂母一饭，功成后以千金相报。滴水之恩，涌泉相报。','《史记·淮阴侯列传》'],
+['多多益善','duō duō yì shàn','duo','shan','刘邦问韩信能带多少兵，答「臣多多而益善耳」。','刘邦问韩信能带多少兵，答「臣多多而益善耳」。','《史记·淮阴侯列传》'],
+['萧规曹随','xiāo guī cáo suí','xiao','sui','萧何定下规章，曹参继任后一概不改，无为而治反而天下安定。','萧何定下规章，曹参继任后一概不改，无为而治反而天下安定。','《史记·曹相国世家》'],
+['草船借箭','cǎo chuán jiè jiàn','cao','jian','诸葛亮借大雾和草船，从曹操处「借」得十万支箭。','诸葛亮借大雾和草船，从曹操处「借」得十万支箭。','《三国演义》'],
+['七步成诗','qī bù chéng shī','qi','shi','曹植七步之内作诗，才情惊世。急智之中，最见真章。','曹植七步之内作诗，才情惊世。急智之中，最见真章。','《世说新语·文学》'],
+['煮豆燃萁','zhǔ dòu rán qí','zhu','qi','曹植以豆萁煮豆喻兄弟相残，煮豆燃萁，相煎何太急。','曹植以豆萁煮豆喻兄弟相残，煮豆燃萁，相煎何太急。','《世说新语·文学》'],
+['鞠躬尽瘁','jū gōng jìn cuì','ju','cui','诸葛亮「鞠躬尽瘁，死而后已」，一生忠勤。','诸葛亮「鞠躬尽瘁，死而后已」，一生忠勤。','诸葛亮《后出师表》'],
+['乐不思蜀','lè bù sī shǔ','le','shu','刘禅降魏后乐而忘蜀，乐得连故国都不想了。','刘禅降魏后乐而忘蜀，乐得连故国都不想了。','《三国志·蜀志》'],
+['闻鸡起舞','wén jī qǐ wǔ','wen','wu','祖逖与刘琨闻鸡鸣即起身练剑，励志报国。','祖逖与刘琨闻鸡鸣即起身练剑，励志报国。','《晋书·祖逖传》'],
+['中流击楫','zhōng liú jī jí','zhong','ji','祖逖渡江时击桨立誓，要收复中原。壮志凌云，可歌可泣。','祖逖渡江时击桨立誓，要收复中原。壮志凌云，可歌可泣。','《晋书·祖逖传》'],
+['枕戈待旦','zhěn gē dài dàn','zhen','dan','刘琨枕着兵器等待天亮，时刻准备杀敌。','刘琨枕着兵器等待天亮，时刻准备杀敌。','《晋书·刘琨传》'],
+['投笔从戎','tóu bǐ cóng róng','tou','rong','班超弃笔从军，立功西域。文人的志向，也可以在沙场实现。','班超弃笔从军，立功西域。文人的志向，也可以在沙场实现。','《后汉书·班超传》'],
+['东山再起','dōng shān zài qǐ','dong','qi','谢安隐居东山，后复出为官，淝水之战大败秦军。','谢安隐居东山，后复出为官，淝水之战大败秦军。','《晋书·谢安传》'],
+['洛阳纸贵','luò yáng zhǐ guì','luo','gui','左思《三都赋》写成，人人传抄，洛阳纸价因此上涨。','左思《三都赋》写成，人人传抄，洛阳纸价因此上涨。','《晋书·左思传》'],
+['江郎才尽','jiāng láng cái jìn','jiang','jin','江淹晚年文思枯竭，才气不复当年。','江淹晚年文思枯竭，才气不复当年。','《南史·江淹传》'],
+['满腹经纶','mǎn fù jīng lún','man','lun','胸中充满治国才能。经纶原指整理丝线，喻指才略。','胸中充满治国才能。经纶原指整理丝线，喻指才略。','常用语'],
+['铁杵成针','tiě chǔ chéng zhēn','tie','zhen','李白见老妪磨铁杵作针，受启发而发奋读书。','李白见老妪磨铁杵作针，受启发而发奋读书。','《方舆胜览》'],
+['水滴石穿','shuǐ dī shí chuān','shui','chuan','张乖崖见小吏偷一钱，断以「水滴石穿」，小过不纠终成大错。','张乖崖见小吏偷一钱，断以「水滴石穿」，小过不纠终成大错。','《鹤林玉露》'],
+['叶公好龙','yè gōng hào lóng','ye','long','叶公爱龙，真龙来了反而吓得逃跑。表面爱好，未必真爱。','叶公爱龙，真龙来了反而吓得逃跑。表面爱好，未必真爱。','《新序·杂事》'],
+['庖丁解牛','páo dīng jiě niú','pao','niu','厨子解剖牛游刃有余，因其熟能生巧，目无全牛。','厨子解剖牛游刃有余，因其熟能生巧，目无全牛。','《庄子·养生主》'],
+['庄周梦蝶','zhuāng zhōu mèng dié','zhuang','die','庄子梦见自己变成蝴蝶，醒后不知是庄周梦蝶还是蝶梦庄周。','庄子梦见自己变成蝴蝶，醒后不知是庄周梦蝶还是蝶梦庄周。','《庄子·齐物论》'],
+['相濡以沫','xiāng rú yǐ mò','xiang','mo','泉水干涸，鱼儿以沫相濡。困境中的相互扶持，最见真情。','泉水干涸，鱼儿以沫相濡。困境中的相互扶持，最见真情。','《庄子·大宗师》'],
+['涸辙之鲋','hé zhé zhī fù','he','fu','车辙中的鲫鱼求救，等不及远水。远水解不了近渴。','车辙中的鲫鱼求救，等不及远水。远水解不了近渴。','《庄子·外物》'],
+['高风亮节','gāo fēng liàng jié','gao','jie','品格高尚，如松竹有节。赞美人的气节操守。','品格高尚，如松竹有节。赞美人的气节操守。','常用语'],
+['两袖清风','liǎng xiù qīng fēng','liang','feng','于谦为官清廉，入京不带礼物，只袖有清风。','于谦为官清廉，入京不带礼物，只袖有清风。','明·于谦《入京》'],
+['刚正不阿','gāng zhèng bù ē','gang','e','刚直公正，不逢迎权贵。包拯即其典范。','刚直公正，不逢迎权贵。包拯即其典范。','常用语'],
+['铁面无私','tiě miàn wú sī','tie','si','包拯断案铁面无私，连皇亲国戚也不徇情。','包拯断案铁面无私，连皇亲国戚也不徇情。','常用语'],
+['大公无私','dà gōng wú sī','da','si','祁黄羊举荐仇人解狐，举荐儿子祁午，唯才是举。','祁黄羊举荐仇人解狐，举荐儿子祁午，唯才是举。','《吕氏春秋·去私》'],
+['克己奉公','kè jǐ fèng gōng','ke','gong','祭遵克己奉公，以身作则，深受将士敬重。','祭遵克己奉公，以身作则，深受将士敬重。','《后汉书·祭遵传》'],
+['急公好义','jí gōng hào yì','ji','yi','热心公益，见义勇为。','热心公益，见义勇为。','常用语'],
+['疾恶如仇','jí è rú chóu','ji','chou','憎恨坏人坏事如同仇敌。','憎恨坏人坏事如同仇敌。','《晋书·傅咸传》'],
+['孜孜不倦','zī zī bù juàn','zi','juan','勤奋努力，不知疲倦。','勤奋努力，不知疲倦。','《尚书·君奭》'],
+['牛角挂书','niú jiǎo guà shū','niu','shu','李密把书挂在牛角上，边放牛边读书。','李密把书挂在牛角上，边放牛边读书。','《新唐书·李密传》'],
+['焚膏继晷','fén gāo jì guǐ','fen','gui','点上灯烛接替日光，夜以继日地学习。','点上灯烛接替日光，夜以继日地学习。','唐·韩愈《进学解》'],
+['专心致志','zhuān xīn zhì zhì','zhuan','zhi','一心一意，集中精神。','一心一意，集中精神。','《孟子·告子上》'],
+['聚精会神','jù jīng huì shén','ju','shen','集中精神，专心一意。','集中精神，专心一意。','汉·王褒《圣主得贤臣颂》'],
+['全神贯注','quán shén guàn zhù','quan','zhu','全部精神集中在一点。','全部精神集中在一点。','常用语'],
+['心无旁骛','xīn wú páng wù','xin','wu','心思专一，没有其他追求。','心思专一，没有其他追求。','常用语'],
+['轻而易举','qīng ér yì jǔ','qing','ju','事情容易做，不费力。','事情容易做，不费力。','《诗经·大雅》'],
+['易如反掌','yì rú fǎn zhǎng','yi','zhang','像翻手掌一样容易。','像翻手掌一样容易。','《孟子·公孙丑上》'],
+['探囊取物','tàn náng qǔ wù','tan','wu','伸手到口袋里取东西，比喻极易办到。','伸手到口袋里取东西，比喻极易办到。','《新五代史》'],
+['手到擒来','shǒu dào qín lái','shou','lai','一出手就捉住了，比喻毫不费力。','一出手就捉住了，比喻毫不费力。','常用语'],
+['十拿九稳','shí ná jiǔ wěn','shi','wen','比喻很有把握。','比喻很有把握。','常用语'],
+['稳操胜券','wěn cāo shèng quàn','wen','quan','有绝对把握取得胜利。','有绝对把握取得胜利。','常用语'],
+['胸有成竹','xiōng yǒu chéng zhú','xiong','zhu','画竹前心中已有竹的形象，做事之前已有通盘考虑。','画竹前心中已有竹的形象，做事之前已有通盘考虑。','宋·苏轼《文与可画筼筜谷偃竹记》'],
+['运筹帷幄','yùn chóu wéi wò','yun','wo','在帐幕中谋划军机，指在后方策划指挥。','在帐幕中谋划军机，指在后方策划指挥。','《史记·高祖本纪》'],
+['决胜千里','jué shèng qiān lǐ','jue','li','在千里之外决定胜负。','在千里之外决定胜负。','《史记·留侯世家》'],
+['神机妙算','shén jī miào suàn','shen','suan','惊人的机智巧妙的谋划。','惊人的机智巧妙的谋划。','常用语'],
+['料事如神','liào shì rú shén','liao','shen','预料事情非常准确。','预料事情非常准确。','常用语'],
+['未卜先知','wèi bǔ xiān zhī','wei','zhi','没有占卜就预先知道，形容有预见。','没有占卜就预先知道，形容有预见。','常用语'],
+['先见之明','xiān jiàn zhī míng','xian','ming','预先看清问题的眼力。','预先看清问题的眼力。','《后汉书·杨彪传》'],
+['远见卓识','yuǎn jiàn zhuó shí','yuan','shi','远大的眼光和卓越的见识。','远大的眼光和卓越的见识。','常用语'],
+['真知灼见','zhēn zhī zhuó jiàn','zhen','jian','正确而深刻的见解。','正确而深刻的见解。','常用语'],
+['独具慧眼','dú jù huì yǎn','du','yan','具有独到的眼光和见解。','具有独到的眼光和见解。','常用语'],
+['明察秋毫','míng chá qiū háo','ming','hao','眼力好到能看清秋天鸟兽新生的细毛。','眼力好到能看清秋天鸟兽新生的细毛。','《孟子·梁惠王上》'],
+['了如指掌','liǎo rú zhǐ zhǎng','liao','zhang','清楚得像指着自己的手掌。','清楚得像指着自己的手掌。','《论语·八佾》'],
+['心中有数','xīn zhōng yǒu shù','xin','shu','对情况心里清楚。','对情况心里清楚。','常用语'],
+['一针见血','yī zhēn jiàn xiě','yi','xie','比喻说话直截了当，切中要害。','比喻说话直截了当，切中要害。','常用语'],
+['切中要害','qiè zhòng yào hài','qie','hai','正中说中要害。','正中说中要害。','常用语'],
+['鞭辟入里','biān pì rù lǐ','bian','li','形容分析透彻，切中要害。','形容分析透彻，切中要害。','《论语·子张》'],
+['力透纸背','lì tòu zhǐ bèi','li','bei','书法遒劲有力，形容诗文深刻有力。','书法遒劲有力，形容诗文深刻有力。','唐·颜真卿《张长史十二意笔法意记》'],
+['一气呵成','yī qì hē chéng','yi','cheng','一口气完成，形容文章流畅、做事紧凑。','一口气完成，形容文章流畅、做事紧凑。','明·胡应麟《诗薮》'],
+['浑然天成','hún rán tiān chéng','hun','cheng','自然形成，毫无雕琢痕迹。','自然形成，毫无雕琢痕迹。','常用语'],
+['巧夺天工','qiǎo duó tiān gōng','qiao','gong','人工精巧胜过天然。','人工精巧胜过天然。','晋·郭璞《江赋》'],
+['鬼斧神工','guǐ fǔ shén gōng','gui','gong','形容建筑雕塑技艺精巧，非人力所能及。','形容建筑雕塑技艺精巧，非人力所能及。','《庄子·达生》'],
+['天衣无缝','tiān yī wú fèng','tian','feng','仙女的衣服没有缝，比喻事物完美自然。','仙女的衣服没有缝，比喻事物完美自然。','《灵怪录·郭翰》'],
+['美轮美奂','měi lún měi huàn','mei','huan','形容房屋高大华丽。','形容房屋高大华丽。','《礼记·檀弓下》'],
+['金碧辉煌','jīn bì huī huáng','jin','huang','形容建筑物华丽精致，光彩夺目。','形容建筑物华丽精致，光彩夺目。','常用语'],
+['富丽堂皇','fù lì táng huáng','fu','huang','宏伟华丽，气势盛大。','宏伟华丽，气势盛大。','常用语'],
+['亭亭玉立','tíng tíng yù lì','ting','li','形容女子身材修长优美。','形容女子身材修长优美。','常用语'],
+['闭月羞花','bì yuè xiū huā','bi','hua','使月亮躲藏，使花朵羞愧，形容女子极美。','使月亮躲藏，使花朵羞愧，形容女子极美。','元·王子一《误入桃源》'],
+['沉鱼落雁','chén yú luò yàn','chen','yan','鱼见之沉入水底，雁见之降落沙洲。','鱼见之沉入水底，雁见之降落沙洲。','《庄子·齐物论》'],
+['国色天香','guó sè tiān xiāng','guo','xiang','牡丹的颜色与香气，形容女子容貌极美。','牡丹的颜色与香气，形容女子容貌极美。','唐·李正封《牡丹诗》'],
+['倾国倾城','qīng guó qīng chéng','qing','cheng','形容女子容貌极美，能倾覆国家。','形容女子容貌极美，能倾覆国家。','《汉书·外戚传》'],
+['冰清玉洁','bīng qīng yù jié','bing','jie','像冰一样清明，像玉一样纯洁。','像冰一样清明，像玉一样纯洁。','汉·桓宽《盐铁论》'],
+['出水芙蓉','chū shuǐ fú róng','chu','rong','刚出水的荷花，形容女子清新秀丽。','刚出水的荷花，形容女子清新秀丽。','南朝·钟嵘《诗品》'],
+['天生丽质','tiān shēng lì zhì','tian','zhi','生来容貌美丽。','生来容貌美丽。','唐·白居易《长恨歌》'],
+['楚楚动人','chǔ chǔ dòng rén','chu','ren','形容姿容美好，惹人怜爱。','形容姿容美好，惹人怜爱。','常用语'],
+['小鸟依人','xiǎo niǎo yī rén','xiao','ren','像小鸟那样依傍着人，形容女孩子娇小可爱。','像小鸟那样依傍着人，形容女孩子娇小可爱。','《旧唐书·长孙无忌传》'],
+['柔情似水','róu qíng shì shuǐ','rou','shui','温柔的情感像水一样。','温柔的情感像水一样。','宋·秦观《鹊桥仙》'],
+['欣喜若狂','xīn xǐ ruò kuáng','xin','kuang','高兴得像发了狂。','高兴得像发了狂。','常用语'],
+['喜出望外','xǐ chū wàng wài','xi','wai','遇到意想不到的喜事特别高兴。','遇到意想不到的喜事特别高兴。','宋·苏轼《与李方叔书》'],
+['乐不可支','lè bù kě zhī','le','zhi','快乐到不能撑持的地步。','快乐到不能撑持的地步。','《后汉书·张堪传》'],
+['兴高采烈','xìng gāo cǎi liè','xing','lie','兴致高，情绪热烈。','兴致高，情绪热烈。','南朝·刘勰《文心雕龙》'],
+['欢天喜地','huān tiān xǐ dì','huan','di','形容非常欢喜。','形容非常欢喜。','元·王实甫《西厢记》'],
+['眉飞色舞','méi fēi sè wǔ','mei','wu','形容得意或高兴的神态。','形容得意或高兴的神态。','常用语'],
+['手舞足蹈','shǒu wǔ zú dǎo','shou','dao','双手舞动，双脚跳动，形容高兴到极点。','双手舞动，双脚跳动，形容高兴到极点。','《诗经·周南·关雎序》'],
+['得意忘形','dé yì wàng xíng','de','xing','高兴得失去了常态。','高兴得失去了常态。','《晋书·阮籍传》'],
+['心旷神怡','xīn kuàng shén yí','xin','yi','心情愉快，精神舒畅。','心情愉快，精神舒畅。','宋·范仲淹《岳阳楼记》'],
+['心平气和','xīn píng qì hé','xin','he','心里平静，态度温和。','心里平静，态度温和。','宋·苏轼《菜羹赋》'],
+['心安理得','xīn ān lǐ dé','xin','de','自以为做的事情合乎道理，心里坦然。','自以为做的事情合乎道理，心里坦然。','常用语'],
+['泰然自若','tài rán zì ruò','tai','ruo','形容在紧急情况下镇定从容。','形容在紧急情况下镇定从容。','常用语'],
+['从容不迫','cóng róng bù pò','cong','po','不慌不忙，沉着镇定。','不慌不忙，沉着镇定。','《庄子·秋水》'],
+['惊慌失措','jīng huāng shī cuò','jing','cuo','吓得慌了手脚，不知如何是好。','吓得慌了手脚，不知如何是好。','常用语'],
+['心惊胆战','xīn jīng dǎn zhàn','xin','zhan','形容非常害怕。','形容非常害怕。','元·关汉卿《鲁斋郎》'],
+['提心吊胆','tí xīn diào dǎn','ti','dan','形容十分担心或害怕。','形容十分担心或害怕。','常用语'],
+['如坐针毡','rú zuò zhēn zhān','ru','zhan','像坐在插着针的毡子上，形容心神不宁。','像坐在插着针的毡子上，形容心神不宁。','《晋书·杜锡传》'],
+['心烦意乱','xīn fán yì luàn','xin','luan','心情烦躁，思绪纷乱。','心情烦躁，思绪纷乱。','战国·屈原《卜居》'],
+['愁眉苦脸','chóu méi kǔ liǎn','chou','lian','皱着眉头，哭丧着脸。','皱着眉头，哭丧着脸。','常用语'],
+['怅然若失','chàng rán ruò shī','chang','shi','像丢了什么东西似的，形容心情失落。','像丢了什么东西似的，形容心情失落。','常用语'],
+['心灰意冷','xīn huī yì lěng','xin','leng','灰心失望，意志消沉。','灰心失望，意志消沉。','常用语'],
+['灰心丧气','huī xīn sàng qì','hui','qi','形容因失败或不顺利而失去信心。','形容因失败或不顺利而失去信心。','常用语'],
+['垂头丧气','chuí tóu sàng qì','chui','qi','形容因失败或不顺利而情绪低落。','形容因失败或不顺利而情绪低落。','唐·韩愈《送穷文》'],
+['无精打采','wú jīng dǎ cǎi','wu','cai','形容精神不振，提不起劲头。','形容精神不振，提不起劲头。','常用语'],
+['一蹶不振','yī jué bù zhèn','yi','zhen','一跌倒就再也爬不起来，比喻遭受挫折后再也振作不起来。','一跌倒就再也爬不起来，比喻遭受挫折后再也振作不起来。','汉·刘向《说苑》'],
+['痛心疾首','tòng xīn jí shǒu','tong','shou','形容痛恨到了极点。','形容痛恨到了极点。','《左传·成公十三年》'],
+['捶胸顿足','chuí xiōng dùn zú','chui','zu','用拳敲胸，用脚跺地，形容非常悲痛。','用拳敲胸，用脚跺地，形容非常悲痛。','常用语'],
+['悲痛欲绝','bēi tòng yù jué','bei','jue','悲哀伤心到了极点。','悲哀伤心到了极点。','常用语'],
+['肝肠寸断','gān cháng cùn duàn','gan','duan','肝肠一寸寸断开，形容极度悲伤。','肝肠一寸寸断开，形容极度悲伤。','《战国策·燕策》'],
+['声泪俱下','shēng lèi jù xià','sheng','xia','一边诉说一边哭泣。','一边诉说一边哭泣。','《晋书·王彬传》'],
+['泪如雨下','lèi rú yǔ xià','lei','xia','眼泪像雨水一样流下来。','眼泪像雨水一样流下来。','常用语'],
+['潸然泪下','shān rán lèi xià','shan','xia','形容眼泪流下来。','形容眼泪流下来。','《诗经·小雅》'],
+['恋恋不舍','liàn liàn bù shě','lian','she','形容非常留恋，舍不得离开。','形容非常留恋，舍不得离开。','《史记·范雎列传》'],
+['依依不舍','yī yī bù shě','yi','she','形容舍不得离开。','形容舍不得离开。','常用语'],
+['难舍难分','nán shě nán fēn','nan','fen','形容感情很好，舍不得分离。','形容感情很好，舍不得分离。','常用语'],
+['光阴似箭','guāng yīn sì jiàn','guang','jian','时间像箭一样飞逝。','时间像箭一样飞逝。','常用语'],
+['日月如梭','rì yuè rú suō','ri','suo','太阳月亮像织布的梭子一样飞快。','太阳月亮像织布的梭子一样飞快。','宋·赵德麟《侯鲭录》'],
+['稍纵即逝','shāo zòng jí shì','shao','shi','稍微一放松就消失了，形容时间或机会易失。','稍微一放松就消失了，形容时间或机会易失。','宋·苏轼《文与可画筼筜谷偃竹记》'],
+['白驹过隙','bái jū guò xì','bai','xi','像白马跳过缝隙，形容时间过得快。','像白马跳过缝隙，形容时间过得快。','《庄子·知北游》'],
+['斗转星移','dǒu zhuǎn xīng yí','dou','yi','星斗变动位置，指时间推移。','星斗变动位置，指时间推移。','元·王实甫《西厢记》'],
+['沧海桑田','cāng hǎi sāng tián','cang','tian','大海变桑田，桑田变大海，形容世事变化很大。','大海变桑田，桑田变大海，形容世事变化很大。','晋·葛洪《神仙传》'],
+['物是人非','wù shì rén fēi','wu','fei','景物依旧，人已不同。','景物依旧，人已不同。','三国·曹丕《寡妇赋》'],
+['面目全非','miàn mù quán fēi','mian','fei','样子完全改变，多指变得不好。','样子完全改变，多指变得不好。','常用语'],
+['焕然一新','huàn rán yì xīn','huan','xin','改变旧面貌，出现崭新的气象。','改变旧面貌，出现崭新的气象。','唐·张彦远《历代名画记》'],
+['脱胎换骨','tuō tāi huàn gǔ','tuo','gu','比喻彻底改变。','比喻彻底改变。','宋·释惠洪《冷斋夜话》'],
+['洗心革面','xǐ xīn gé miàn','xi','mian','清除旧思想，改变旧面目。','清除旧思想，改变旧面目。','《周易·系辞》'],
+['改过自新','gǎi guò zì xīn','gai','xin','改正错误，重新做人。','改正错误，重新做人。','《史记·孝文本纪》'],
+['痛改前非','tòng gǎi qián fēi','tong','fei','彻底改正以前所犯的错误。','彻底改正以前所犯的错误。','常用语'],
+['改弦更张','gǎi xián gēng zhāng','gai','zhang','更换琴弦，重新张设，比喻改革制度或变更方法。','更换琴弦，重新张设，比喻改革制度或变更方法。','《汉书·董仲舒传》'],
+['另辟蹊径','lìng pì xī jìng','ling','jing','另外开辟一条路，比喻另创一种新方法。','另外开辟一条路，比喻另创一种新方法。','常用语'],
+['独树一帜','dú shù yī zhì','du','zhi','单独树起一面旗帜，比喻自成一家。','单独树起一面旗帜，比喻自成一家。','清·袁枚《随园诗话》'],
+['别具一格','bié jù yī gé','bie','ge','另有一种独特的风格。','另有一种独特的风格。','宋·苏轼《与侄简书》'],
+['别出心裁','bié chū xīn cái','bie','cai','另有一种构思或设计，指想出的办法与众不同。','另有一种构思或设计，指想出的办法与众不同。','明·李贽《水浒全书发凡》'],
+['独具匠心','dú jù jiàng xīn','du','xin','具有独到的灵巧心思。','具有独到的灵巧心思。','常用语'],
+['标新立异','biāo xīn lì yì','biao','yi','提出新奇主张，表示与众不同。','提出新奇主张，表示与众不同。','《世说新语·文学》'],
+['推陈出新','tuī chén chū xīn','tui','xin','去掉旧事物的糟粕，取其精华，使其向新方向发展。','去掉旧事物的糟粕，取其精华，使其向新方向发展。','宋·费衮《梁溪漫志》'],
+['革故鼎新','gé gù dǐng xīn','ge','xin','去除旧的，建立新的。','去除旧的，建立新的。','《周易·杂卦》'],
+['承前启后','chéng qián qǐ hòu','cheng','hou','承接前人，开创后人。','承接前人，开创后人。','常用语'],
+['薪火相传','xīn huǒ xiāng chuán','xin','chuan','比喻师生传授，学问一代代传下去。','比喻师生传授，学问一代代传下去。','《庄子·养生主》'],
+['一脉相承','yī mài xiāng chéng','yi','cheng','从同一个血统或派别传下来。','从同一个血统或派别传下来。','常用语'],
+['博大精深','bó dà jīng shēn','bo','shen','形容思想和学识广博高深。','形容思想和学识广博高深。','常用语'],
+['不计其数','bù jì qí shù','bu','shu','没法计算数目，形容很多。','没法计算数目，形容很多。','常用语'],
+['罄竹难书','qìng zhú nán shū','qing','shu','把竹子用完了都写不完，形容罪行多得写不完。','把竹子用完了都写不完，形容罪行多得写不完。','《旧唐书·李密传》'],
+['汗牛充栋','hàn niú chōng dòng','han','dong','书运输时牛累得出汗，存放时可堆到屋顶，形容藏书多。','书运输时牛累得出汗，存放时可堆到屋顶，形容藏书多。','唐·柳宗元《陆文通先生墓表》'],
+['浩如烟海','hào rú yān hǎi','hao','hai','形容文献资料非常丰富。','形容文献资料非常丰富。','常用语'],
+['星罗棋布','xīng luó qí bù','xing','bu','像星星似的罗列着，像棋子似的分布着。','像星星似的罗列着，像棋子似的分布着。','常用语'],
+['鳞次栉比','lín cì zhì bǐ','lin','bi','像鱼鳞和梳子齿那样有次序地排列着。','像鱼鳞和梳子齿那样有次序地排列着。','常用语'],
+['比比皆是','bǐ bǐ jiē shì','bi','shi','到处都是，形容极其常见。','到处都是，形容极其常见。','《战国策·秦策》'],
+['无处不在','wú chǔ bù zài','wu','zai','到处都存在。','到处都存在。','常用语'],
+['寥寥无几','liáo liáo wú jǐ','liao','ji','非常稀少，没有几个。','非常稀少，没有几个。','常用语'],
+['寥若晨星','liáo ruò chén xīng','liao','xing','稀少得像早晨的星星。','稀少得像早晨的星星。','常用语'],
+['屈指可数','qū zhǐ kě shǔ','qu','shu','扳着手指就可以数清楚，形容数量稀少。','扳着手指就可以数清楚，形容数量稀少。','常用语'],
+['凤毛麟角','fèng máo lín jiǎo','feng','jiao','凤凰的羽毛，麒麟的角，比喻珍贵稀少的人或物。','凤凰的羽毛，麒麟的角，比喻珍贵稀少的人或物。','《南史·谢超宗传》'],
+['绝无仅有','jué wú jǐn yǒu','jue','you','极其少有。','极其少有。','宋·苏轼《上皇帝书》'],
+['独一无二','dú yī wú èr','du','er','没有相同的，没有可以相比的。','没有相同的，没有可以相比的。','常用语'],
+['举世无双','jǔ shì wú shuāng','ju','shuang','全世界找不到第二个。','全世界找不到第二个。','常用语'],
+['空前绝后','kōng qián jué hòu','kong','hou','从前没有过，今后也不会再有。','从前没有过，今后也不会再有。','常用语'],
+['史无前例','shǐ wú qián lì','shi','li','历史上从来没有过的事。','历史上从来没有过的事。','常用语'],
+['前所未有','qián suǒ wèi yǒu','qian','you','从来没有过的。','从来没有过的。','常用语'],
+['闻所未闻','wén suǒ wèi wén','wen','wen','听到了从来没有听到过的事。','听到了从来没有听到过的事。','《史记·司马相如列传》'],
+['千载难逢','qiān zǎi nán féng','qian','feng','一千年也难得遇到，形容机会极其难得。','一千年也难得遇到，形容机会极其难得。','常用语'],
+['侃侃而谈','kǎn kǎn ér tán','kan','tan','理直气壮、从容不迫地说话。','理直气壮、从容不迫地说话。','《论语·乡党》'],
+['娓娓道来','wěi wěi dào lái','wei','lai','连续不断地说，很动听。','连续不断地说，很动听。','常用语'],
+['口若悬河','kǒu ruò xuán hé','kou','he','说话像瀑布倾泻，滔滔不绝。','说话像瀑布倾泻，滔滔不绝。','《晋书·郭象传》'],
+['滔滔不绝','tāo tāo bù jué','tao','jue','像流水那样毫不间断，指话很多。','像流水那样毫不间断，指话很多。','常用语'],
+['能言善辩','néng yán shàn biàn','neng','bian','善于言谈和辩论。','善于言谈和辩论。','常用语'],
+['巧舌如簧','qiǎo shé rú huáng','qiao','huang','舌头灵巧得像簧片一样，形容花言巧语。','舌头灵巧得像簧片一样，形容花言巧语。','《诗经·小雅》'],
+['伶牙俐齿','líng yá lì chǐ','ling','chi','形容人机灵，很会说话。','形容人机灵，很会说话。','元·吴昌龄《张天师》'],
+['对答如流','duì dá rú liú','dui','liu','回答问话像流水一样快。','回答问话像流水一样快。','《三国志·蜀志》'],
+['一言九鼎','yì yán jiǔ dǐng','yi','ding','一句话抵得上九鼎重，形容说话有分量。','一句话抵得上九鼎重，形容说话有分量。','《史记·平原君列传》'],
+['简明扼要','jiǎn míng è yào','jian','yao','简单明白，抓住要点。','简单明白，抓住要点。','常用语'],
+['长篇大论','cháng piān dà lùn','chang','lun','滔滔不绝的言论或多篇幅的文章。','滔滔不绝的言论或多篇幅的文章。','常用语'],
+['喋喋不休','dié dié bù xiū','die','xiu','唠唠叨叨，说个没完。','唠唠叨叨，说个没完。','常用语'],
+['言之无物','yán zhī wú wù','yan','wu','言论或文章空洞，没有实际内容。','言论或文章空洞，没有实际内容。','常用语'],
+['华而不实','huá ér bù shí','hua','shi','花开得好却不结果，比喻外表好看内容空虚。','花开得好却不结果，比喻外表好看内容空虚。','《左传·文公五年》'],
+['花言巧语','huā yán qiǎo yǔ','hua','yu','虚假而动听的话。','虚假而动听的话。','常用语'],
+['甜言蜜语','tián yán mì yǔ','tian','yu','像蜜糖一样甜的话，比喻为了讨人喜欢而说的好听的话。','像蜜糖一样甜的话，比喻为了讨人喜欢而说的好听的话。','常用语'],
+['山盟海誓','shān méng hǎi shì','shan','shi','指着山和海发誓，表示爱情坚贞。','指着山和海发誓，表示爱情坚贞。','常用语'],
+['信誓旦旦','xìn shì dàn dàn','xin','dan','誓言诚恳可信。','誓言诚恳可信。','《诗经·卫风·氓》'],
+['一见如故','yī jiàn rú gù','yi','gu','初次见面就像老朋友一样合得来。','初次见面就像老朋友一样合得来。','《左传·襄公二十九年》'],
+['一见钟情','yī jiàn zhōng qíng','yi','qing','一见面就产生爱情。','一见面就产生爱情。','常用语'],
+['一往情深','yī wǎng qíng shēn','yi','shen','对人或事物有深厚的感情。','对人或事物有深厚的感情。','《世说新语·任诞》'],
+['情有独钟','qíng yǒu dú zhōng','qing','zhong','对某人或某事物特别有感情。','对某人或某事物特别有感情。','常用语'],
+['情投意合','qíng tóu yì hé','qing','he','双方思想感情融洽，合得来。','双方思想感情融洽，合得来。','常用语'],
+['志同道合','zhì tóng dào hé','zhi','he','志向相同，道路一致。','志向相同，道路一致。','《三国志·魏志》'],
+['肝胆相照','gān dǎn xiāng zhào','gan','zhao','比喻真心诚意、以真心相见。','比喻真心诚意、以真心相见。','常用语'],
+['披肝沥胆','pī gān lì dǎn','pi','dan','比喻真心相见，倾吐心里话。','比喻真心相见，倾吐心里话。','《隋书·李德林传》'],
+['推心置腹','tuī xīn zhì fù','tui','fu','把赤诚的心交给人家，比喻真心待人。','把赤诚的心交给人家，比喻真心待人。','《后汉书·光武帝纪》'],
+['开诚布公','kāi chéng bù gōng','kai','gong','诚意待人，坦白无私。','诚意待人，坦白无私。','《三国志·蜀志》'],
+['以诚相待','yǐ chéng xiāng dài','yi','dai','用真诚对待别人。','用真诚对待别人。','常用语'],
+['和睦相处','hé mù xiāng chǔ','he','chu','彼此友好地相处。','彼此友好地相处。','常用语'],
+['和衷共济','hé zhōng gòng jì','he','ji','大家一条心，共同渡过江河。','大家一条心，共同渡过江河。','《尚书·皋陶谟》'],
+['同舟共济','tóng zhōu gòng jì','tong','ji','坐同一条船过河，比喻团结互助，共渡难关。','坐同一条船过河，比喻团结互助，共渡难关。','《孙子·九地》'],
+['齐心协力','qí xīn xié lì','qi','li','思想一致，共同努力。','思想一致，共同努力。','常用语'],
+['众志成城','zhòng zhì chéng chéng','zhong','cheng','大家同心协力，就像城墙一样牢固。','大家同心协力，就像城墙一样牢固。','《国语·周语》'],
+['万众一心','wàn zhòng yī xīn','wan','xin','千万人一条心。','千万人一条心。','《后汉书·朱儁传》'],
+['群策群力','qún cè qún lì','qun','li','大家一起出主意，一起出力。','大家一起出主意，一起出力。','汉·扬雄《法言》'],
+['集思广益','jí sī guǎng yì','ji','yi','集中群众智慧，广泛吸收有益意见。','集中群众智慧，广泛吸收有益意见。','常用语'],
+['博采众长','bó cǎi zhòng cháng','bo','chang','广泛采纳各家的长处。','广泛采纳各家的长处。','常用语'],
+['取长补短','qǔ cháng bǔ duǎn','qu','duan','吸取别人的长处，弥补自己的短处。','吸取别人的长处，弥补自己的短处。','《孟子·滕文公上》'],
+['相得益彰','xiāng dé yì zhāng','xiang','zhang','两个人或两件事物互相配合，双方的能力和作用更能显示出来。','两个人或两件事物互相配合，双方的能力和作用更能显示出来。','常用语'],
+['相辅相成','xiāng fǔ xiāng chéng','xiang','cheng','互相补充，互相配合。','互相补充，互相配合。','常用语']
+];
+
+const IDIOMS = RAW.map(function(r){
+  return {word:r[0],py:r[1],fp:r[2],lp:r[3],meaning:r[4],story:r[5],source:r[6]};
+});
+const BY_WORD = new Map(IDIOMS.map(function(d){return [d.word,d];}));
+const BY_FP = new Map();
+IDIOMS.forEach(function(d){
+  if(!BY_FP.has(d.fp)) BY_FP.set(d.fp,[]);
+  BY_FP.get(d.fp).push(d);
+});
+
+/* 常用汉字 → 拼音（无声调），用于识别词库外的合法成语 */
+const CHAR_PY = {"表": "biao", "讲": "jiang", "知": "zhi", "降": "jiang", "城": "cheng", "济": "ji", "况": "kuang", "毛": "mao", "内": "nei", "正": "zheng", "南": "nan", "号": "hao", "随": "sui", "要": "yao", "队": "dui", "融": "rong", "复": "fu", "甘": "gan", "江": "jiang", "低": "di", "平": "ping", "式": "shi", "型": "xing", "育": "yu", "砥": "di", "会": "hui", "逢": "feng", "阴": "yin", "委": "wei", "良": "liang", "面": "mian", "地": "di", "害": "hai", "回": "hui", "实": "shi", "角": "jiao", "器": "qi", "品": "pin", "举": "ju", "定": "ding", "爱": "ai", "志": "zhi", "四": "si", "告": "gao", "三": "san", "电": "dian", "成": "cheng", "书": "shu", "着": "zhe", "蓝": "lan", "设": "she", "破": "po", "视": "shi", "苒": "ran", "术": "shu", "合": "he", "学": "xue", "九": "jiu", "因": "yin", "台": "tai", "活": "huo", "判": "pan", "如": "ru", "照": "zhao", "又": "you", "友": "you", "取": "qu", "位": "wei", "包": "bao", "逃": "tao", "十": "shi", "秒": "miao", "于": "yu", "言": "yan", "世": "shi", "管": "guan", "材": "cai", "各": "ge", "含": "han", "护": "hu", "件": "jian", "说": "shuo", "掉": "diao", "道": "dao", "级": "ji", "青": "qing", "望": "wang", "苦": "ku", "科": "ke", "存": "cun", "切": "qie", "项": "xiang", "完": "wan", "层": "ceng", "路": "lu", "反": "fan", "树": "shu", "长": "chang", "斗": "dou", "根": "gen", "全": "quan", "家": "jia", "形": "xing", "产": "chan", "算": "suan", "主": "zhu", "值": "zhi", "铁": "tie", "规": "gui", "输": "shu", "思": "si", "翼": "yi", "配": "pei", "只": "zhi", "蹈": "dao", "儿": "er", "避": "bi", "食": "shi", "越": "yue", "事": "shi", "龙": "long", "空": "kong", "期": "qi", "养": "yang", "东": "dong", "苏": "su", "分": "fen", "璧": "bi", "濡": "ru", "变": "bian", "营": "ying", "黄": "huang", "足": "zu", "信": "xin", "武": "wu", "灯": "deng", "习": "xi", "此": "ci", "持": "chi", "接": "jie", "收": "shou", "亲": "qin", "农": "nong", "方": "fang", "院": "yuan", "楚": "chu", "样": "yang", "解": "jie", "兵": "bing", "许": "xu", "力": "li", "也": "ye", "自": "zi", "教": "jiao", "减": "jian", "庐": "lu", "腾": "teng", "价": "jia", "有": "you", "稀": "xi", "进": "jin", "素": "su", "使": "shi", "示": "shi", "局": "ju", "想": "xiang", "本": "ben", "至": "zhi", "受": "shou", "容": "rong", "黑": "hei", "都": "dou", "英": "ying", "图": "tu", "非": "fei", "制": "zhi", "失": "shi", "入": "ru", "怀": "huai", "直": "zhi", "密": "mi", "比": "bi", "听": "ting", "置": "zhi", "得": "de", "范": "fan", "先": "xian", "他": "ta", "高": "gao", "韧": "ren", "企": "qi", "导": "dao", "调": "diao", "去": "qu", "议": "yi", "战": "zhan", "带": "dai", "守": "shou", "温": "wen", "身": "shen", "并": "bing", "大": "da", "八": "ba", "显": "xian", "以": "yi", "感": "gan", "住": "zhu", "义": "yi", "用": "yong", "行": "xing", "芳": "fang", "己": "ji", "贯": "guan", "彩": "cai", "机": "ji", "构": "gou", "做": "zuo", "语": "yu", "统": "tong", "汤": "tang", "升": "sheng", "油": "you", "生": "sheng", "博": "bo", "最": "zui", "众": "zhong", "亚": "ya", "执": "zhi", "社": "she", "较": "jiao", "已": "yi", "具": "ju", "备": "bei", "襄": "xiang", "助": "zhu", "快": "kuai", "提": "ti", "转": "zhuan", "化": "hua", "睐": "lai", "狂": "kuang", "集": "ji", "试": "shi", "兴": "xing", "京": "jing", "专": "zhuan", "多": "duo", "两": "liang", "写": "xie", "们": "men", "尔": "er", "左": "zuo", "茅": "mao", "命": "ming", "出": "chu", "市": "shi", "采": "cai", "和": "he", "由": "you", "周": "zhou", "克": "ke", "病": "bing", "压": "ya", "女": "nv", "则": "ze", "张": "zhang", "美": "mei", "她": "ta", "象": "xiang", "即": "ji", "省": "sheng", "推": "tui", "热": "re", "慧": "hui", "经": "jing", "始": "shi", "利": "li", "紧": "jin", "引": "yin", "处": "chu", "求": "qiu", "争": "zheng", "澜": "lan", "目": "mu", "节": "jie", "真": "zhen", "色": "se", "商": "shang", "白": "bai", "影": "ying", "荻": "di", "七": "qi", "须": "xu", "清": "qing", "赴": "fu", "列": "lie", "石": "shi", "防": "fang", "秀": "xiu", "乳": "ru", "验": "yan", "立": "li", "银": "yin", "查": "cha", "观": "guan", "准": "zhun", "止": "zhi", "简": "jian", "裹": "guo", "强": "qiang", "律": "lv", "吉": "ji", "段": "duan", "重": "chong", "代": "dai", "塞": "sai", "向": "xiang", "明": "ming", "练": "lian", "眼": "yan", "古": "gu", "基": "ji", "展": "zhan", "间": "jian", "很": "hen", "便": "bian", "差": "cha", "就": "jiu", "黯": "an", "竭": "jie", "神": "shen", "与": "yu", "适": "shi", "耳": "er", "少": "shao", "百": "bai", "同": "tong", "日": "ri", "千": "qian", "苗": "miao", "状": "zhuang", "医": "yi", "流": "liu", "华": "hua", "海": "hai", "县": "xian", "改": "gai", "呢": "ne", "供": "gong", "似": "shi", "门": "men", "走": "zou", "记": "ji", "率": "lv", "作": "zuo", "善": "shan", "席": "xi", "般": "ban", "资": "zi", "质": "zhi", "意": "yi", "势": "shi", "驱": "qu", "氧": "yang", "必": "bi", "二": "er", "能": "neng", "步": "bu", "没": "mei", "墨": "mo", "尽": "jin", "断": "duan", "桂": "gui", "公": "gong", "月": "yue", "系": "xi", "继": "ji", "舟": "zhou", "染": "ran", "保": "bao", "维": "wei", "恐": "kong", "体": "ti", "齐": "qi", "王": "wang", "炉": "lu", "溶": "rong", "修": "xiu", "双": "shuang", "建": "jian", "晚": "wan", "犯": "fan", "哭": "ku", "精": "jing", "光": "guang", "胸": "xiong", "恒": "heng", "落": "luo", "益": "yi", "报": "bao", "放": "fang", "更": "geng", "心": "xin", "兰": "lan", "参": "can", "在": "zai", "政": "zheng", "章": "zhang", "满": "man", "击": "ji", "马": "ma", "等": "deng", "子": "zi", "关": "guan", "约": "yue", "鱼": "yu", "可": "ke", "第": "di", "另": "ling", "阶": "jie", "给": "gei", "任": "ren", "难": "nan", "尾": "wei", "注": "zhu", "场": "chang", "赅": "gai", "通": "tong", "安": "an", "点": "dian", "封": "feng", "冉": "ran", "论": "lun", "读": "du", "居": "ju", "你": "ni", "单": "dan", "今": "jin", "五": "wu", "上": "shang", "圆": "yuan", "若": "ruo", "领": "ling", "消": "xiao", "里": "li", "矿": "kuang", "题": "ti", "次": "ci", "然": "ran", "常": "chang", "连": "lian", "充": "chong", "斯": "si", "火": "huo", "板": "ban", "景": "jing", "发": "fa", "拔": "ba", "为": "wei", "其": "qi", "艺": "yi", "际": "ji", "排": "pai", "革": "ge", "钧": "jun", "才": "cai", "增": "zeng", "勇": "yong", "离": "li", "风": "feng", "死": "si", "德": "de", "边": "bian", "竹": "zhu", "族": "zu", "锐": "rui", "类": "lei", "响": "xiang", "臂": "bi", "条": "tiao", "片": "pian", "种": "zhong", "所": "suo", "抢": "qiang", "某": "mou", "买": "mai", "员": "yuan", "新": "xin", "叫": "jiao", "音": "yin", "怒": "nu", "柱": "zhu", "整": "zheng", "群": "qun", "绕": "rao", "何": "he", "旦": "dan", "拾": "shi", "我": "wo", "候": "hou", "无": "wu", "河": "he", "扬": "yang", "梁": "liang", "官": "guan", "需": "xu", "顿": "dun", "功": "gong", "飞": "fei", "师": "shi", "广": "guang", "固": "gu", "底": "di", "熟": "shu", "球": "qiu", "声": "sheng", "待": "dai", "相": "xiang", "远": "yuan", "积": "ji", "老": "lao", "称": "cheng", "玉": "yu", "致": "zhi", "开": "kai", "纯": "chun", "几": "ji", "团": "tuan", "好": "hao", "服": "fu", "计": "ji", "患": "huan", "物": "wu", "料": "liao", "起": "qi", "布": "bu", "当": "dang", "被": "bei", "续": "xu", "将": "jiang", "这": "zhe", "游": "you", "太": "tai", "花": "hua", "交": "jiao", "名": "ming", "从": "cong", "西": "xi", "六": "liu", "个": "ge", "划": "hua", "林": "lin", "翁": "weng", "轻": "qing", "结": "jie", "蛇": "she", "除": "chu", "而": "er", "动": "dong", "伥": "chang", "应": "ying", "红": "hong", "务": "wu", "虎": "hu", "歌": "ge", "田": "tian", "廉": "lian", "凿": "zao", "支": "zhi", "醒": "xing", "万": "wan", "脉": "mai", "深": "shen", "云": "yun", "头": "tou", "打": "da", "易": "yi", "外": "wai", "源": "yuan", "组": "zu", "著": "zhu", "气": "qi", "曲": "qu", "负": "fu", "军": "jun", "一": "yi", "枘": "rui", "原": "yuan", "厂": "chang", "干": "gan", "了": "liao", "谈": "tan", "凶": "xiong", "情": "qing", "决": "jue", "的": "de", "来": "lai", "区": "qu", "派": "pai", "车": "che", "造": "zao", "速": "su", "工": "gong", "怎": "zen", "追": "zhui", "元": "yuan", "前": "qian", "李": "li", "府": "fu", "早": "zao", "把": "ba", "共": "gong", "者": "zhe", "法": "fa", "轮": "lun", "移": "yi", "民": "min", "对": "dui", "问": "wen", "果": "guo", "指": "zhi", "液": "ye", "话": "hua", "文": "wen", "党": "dang", "后": "hou", "北": "bei", "往": "wang", "夕": "xi", "装": "zhuang", "证": "zheng", "度": "du", "司": "si", "口": "kou", "治": "zhi", "识": "shi", "均": "jun", "顾": "gu", "酸": "suan", "伤": "shang", "时": "shi", "手": "shou", "业": "ye", "极": "ji", "办": "ban", "什": "shen", "却": "que", "加": "jia", "细": "xi", "按": "an", "性": "xing", "劳": "lao", "些": "xie", "例": "li", "盛": "sheng", "朝": "zhao", "半": "ban", "中": "zhong", "费": "fei", "绝": "jue", "案": "an", "近": "jin", "波": "bo", "首": "shou", "理": "li", "该": "gai", "数": "shu", "劫": "jie", "天": "tian", "昔": "xi", "士": "shi", "盖": "gai", "认": "ren", "量": "liang", "线": "xian", "界": "jie", "土": "tu", "技": "ji", "属": "shu", "仅": "jin", "叶": "ye", "还": "hai", "到": "dao", "罪": "zui", "刃": "ren", "历": "li", "施": "shi", "再": "zai", "标": "biao", "闻": "wen", "看": "kan", "批": "pi", "特": "te", "汝": "ru", "宵": "xiao", "究": "jiu", "严": "yan", "金": "jin", "但": "dan", "效": "xiao", "不": "bu", "坚": "jian", "见": "jian", "之": "zhi", "木": "mu", "山": "shan", "国": "guo", "年": "nian", "及": "ji", "或": "huo", "传": "chuan", "拉": "la", "达": "da", "辞": "ci", "研": "yan", "渠": "qu", "权": "quan", "史": "shi", "字": "zi", "确": "que", "笔": "bi", "水": "shui", "挽": "wan", "过": "guo", "织": "zhi", "态": "tai", "椟": "du", "微": "wei", "米": "mi", "围": "wei", "据": "ju", "余": "yu", "小": "xiao", "荏": "ren", "累": "lei", "遗": "yi", "那": "na", "且": "qie", "下": "xia", "人": "ren", "么": "me", "格": "ge", "星": "xing", "是": "shi", "别": "bie", "选": "xuan", "归": "gui", "运": "yun", "联": "lian", "部": "bu", "现": "xian", "总": "zong", "它": "ta", "帮": "bang", "珠": "zhu", "每": "mei", "程": "cheng", "画": "hua", "兔": "tu", "亡": "wang", "牢": "lao", "掩": "yan", "铃": "ling", "刻": "ke", "剑": "jian", "井": "jing", "蛙": "wa", "杯": "bei", "草": "cao", "赵": "zhao", "纸": "zhi", "卧": "wo", "胆": "dan", "渴": "ke", "睛": "jing", "琴": "qin", "狐": "hu", "威": "wei", "鹬": "yu", "螳": "tang", "蝉": "chan", "愚": "yu", "夸": "kua", "卷": "juan", "韦": "wei", "悬": "xuan", "股": "gu", "囊": "nang", "雪": "xue", "厌": "yan", "诲": "hui", "倦": "juan", "择": "ze", "吾": "wu", "君": "jun", "驷": "si", "循": "xun", "诱": "you", "触": "chu", "妙": "miao", "涌": "yong", "咬": "yao", "酌": "zhuo", "苟": "gou", "废": "fei", "夜": "ye", "脚": "jiao", "令": "ling", "雷": "lei", "毫": "hao", "豫": "yu", "披": "pi", "棘": "ji", "筚": "bi", "缕": "lv", "艰": "jian", "励": "li", "兢": "jing", "勤": "qin", "恳": "ken", "怨": "yuan", "默": "mo", "献": "xian", "舍": "she", "侠": "xia", "堂": "tang", "顶": "ding", "屈": "qu", "宁": "ning", "浩": "hao", "惊": "jing", "礴": "bo", "阔": "kuo", "叱": "chi", "靡": "mi", "敌": "di", "胜": "sheng", "攻": "gong", "旗": "qi", "凯": "kai", "遂": "sui", "衣": "yi", "乡": "xiang", "祖": "zu", "擞": "sou", "跃": "yue", "勃": "bo", "茂": "mao", "壮": "zhuang", "宝": "bao", "枥": "li", "鹏": "peng", "锦": "jin", "顺": "shun", "趋": "qu", "夷": "yi", "危": "wei", "迫": "po", "睫": "jie", "缓": "huan", "燃": "ran", "急": "ji", "慎": "shen", "冰": "bing", "渊": "yuan", "忐": "tan", "坐": "zuo", "焚": "fen", "麻": "ma", "忧": "you", "忡": "chong", "闷": "men", "乐": "le", "郁": "yu", "欢": "huan", "暖": "nuan", "嘘": "xu", "炭": "tan", "扶": "fu", "困": "kun", "慈": "ci", "悲": "bei", "普": "pu", "救": "jiu", "春": "chun", "药": "yao", "嗟": "jie", "嗤": "chi", "鼻": "bi", "邯": "han", "颦": "pin", "郑": "zheng", "履": "lv", "辙": "zhe", "抱": "bao", "唇": "chun", "寒": "han", "假": "jia", "虢": "guo", "途": "tu", "荐": "jian", "窃": "qie", "鸡": "ji", "盗": "dao", "狡": "jiao", "窟": "ku", "纵": "zong", "阖": "he", "儒": "ru", "揭": "jie", "背": "bei", "暗": "an", "仓": "cang", "胯": "kua", "辱": "ru", "萧": "xiao", "箭": "jian", "诗": "shi", "煮": "zhu", "萁": "qi", "鞠": "ju", "瘁": "cui", "蜀": "shu", "舞": "wu", "楫": "ji", "枕": "zhen", "投": "tou", "戎": "rong", "洛": "luo", "贵": "gui", "纶": "lun", "针": "zhen", "穿": "chuan", "庖": "pao", "牛": "niu", "庄": "zhuang", "蝶": "die", "沫": "mo", "涸": "he", "鲋": "fu", "刚": "gang", "阿": "e", "私": "si", "疾": "ji", "仇": "chou", "孜": "zi", "晷": "gui", "聚": "ju", "骛": "wu", "掌": "zhang", "探": "tan", "稳": "wen", "券": "quan", "幄": "wo", "未": "wei", "独": "du", "血": "xie", "鞭": "bian", "浑": "hun", "巧": "qiao", "鬼": "gui", "缝": "feng", "奂": "huan", "煌": "huang", "富": "fu", "皇": "huang", "亭": "ting", "闭": "bi", "沉": "chen", "雁": "yan", "香": "xiang", "倾": "qing", "洁": "jie", "蓉": "rong", "柔": "rou", "欣": "xin", "喜": "xi", "烈": "lie", "眉": "mei", "怡": "yi", "泰": "tai", "措": "cuo", "毡": "zhan", "乱": "luan", "愁": "chou", "脸": "lian", "怅": "chang", "冷": "leng", "灰": "hui", "垂": "chui", "振": "zhen", "痛": "tong", "捶": "chui", "肝": "gan", "泪": "lei", "潸": "shan", "恋": "lian", "依": "yi", "梭": "suo", "稍": "shao", "逝": "shi", "隙": "xi", "沧": "cang", "焕": "huan", "脱": "tuo", "骨": "gu", "洗": "xi", "径": "jing", "帜": "zhi", "裁": "cai", "异": "yi", "承": "cheng", "薪": "xin", "罄": "qing", "汗": "han", "栋": "dong", "鳞": "lin", "寥": "liao", "凤": "feng", "侃": "kan", "娓": "wei", "滔": "tao", "辩": "bian", "簧": "huang", "伶": "ling", "齿": "chi", "鼎": "ding", "喋": "die", "休": "xiu", "甜": "tian", "誓": "shi", "故": "gu", "钟": "zhong", "腹": "fu", "短": "duan", "彰": "zhang", "郸": "dan", "辕": "yuan", "伐": "fa", "符": "fu", "鸣": "ming", "狗": "gou", "横": "heng", "捭": "bai", "坑": "keng", "竿": "gan", "釜": "fu", "陈": "chen", "饭": "fan", "曹": "cao", "船": "chuan", "借": "jie", "豆": "dou", "躬": "gong", "戈": "ge", "阳": "yang", "郎": "lang", "杵": "chu", "滴": "di", "丁": "ding", "梦": "meng", "亮": "liang", "袖": "xiu", "奉": "feng", "恶": "e", "挂": "gua", "膏": "gao", "旁": "pang", "擒": "qin", "拿": "na", "操": "cao", "筹": "chou", "帷": "wei", "卜": "bu", "卓": "zhuo", "灼": "zhuo", "察": "cha", "秋": "qiu", "辟": "pi", "透": "tou", "呵": "he", "夺": "duo", "斧": "fu", "碧": "bi", "辉": "hui", "丽": "li", "羞": "xiu", "芙": "fu", "鸟": "niao", "忘": "wang", "旷": "kuang", "慌": "huang", "吊": "diao", "烦": "fan", "丧": "sang", "蹶": "jue", "欲": "yu", "肠": "chang", "寸": "cun", "俱": "ju", "雨": "yu", "驹": "ju", "桑": "sang", "胎": "tai", "换": "huan", "弦": "xian", "蹊": "xi", "匠": "jiang", "启": "qi", "烟": "yan", "罗": "luo", "棋": "qi", "栉": "zhi", "皆": "jie", "晨": "chen", "麟": "lin", "载": "zai", "舌": "she", "牙": "ya", "俐": "li", "答": "da", "扼": "e", "篇": "pian", "蜜": "mi", "盟": "meng", "沥": "li", "诚": "cheng", "睦": "mu", "衷": "zhong", "协": "xie", "策": "ce", "补": "bu", "辅": "fu"};
+
+/* 取任意四字成语的首字拼音；优先词库，其次汉字表 */
+function firstPyOf(word){
+  if(!word || word.length<1) return null;
+  const hit=BY_WORD.get(word);
+  if(hit) return hit.fp;
+  return CHAR_PY[word[0]] || null;
+}
+/* 把一个词库外的四字成语包装成可用的成语对象 */
+function makeVirtual(word){
+  const fp=firstPyOf(word), lp=CHAR_PY[word[3]]||null;
+  return {word:word, py:'', fp:fp, lp:lp,
+    meaning:'这是一个词库外的成语，接龙有效，但暂无典故讲解。',
+    story:'「'+word+'」尚未收录进本游戏的典故库。你接上了它，说明积累很扎实。欢迎继续用其他成语接龙。',
+    source:'玩家补充', virtual:true};
+}
+/* 判断某个词能否接在当前成语之后：返回成语对象或 null */
+function resolveAnswer(word,cur){
+  if(!cur) return null;
+  const d=BY_WORD.get(word);
+  if(d) return d.fp===cur.lp ? d : null;
+  if(!/^[\u4e00-\u9fa5]{4}$/.test(word)) return null;
+  const v=makeVirtual(word);
+  return v.fp===cur.lp ? v : null;
+}
+
+/* ============ 勋章 ============ */
+const MEDALS = [
+  {id:'first',   name:'初出茅庐', icon:'初', desc:'首次接龙成功',        check:function(){return S.totalCorrect>=1;}},
+  {id:'combo5',  name:'妙语连珠', icon:'连', desc:'连击达到 5 次',        check:function(){return S.bestCombo>=5;}},
+  {id:'combo10', name:'出口成章', icon:'章', desc:'连击达到 10 次',       check:function(){return S.bestCombo>=10;}},
+  {id:'c30',     name:'博学多才', icon:'博', desc:'累计接对 30 个成语',   check:function(){return S.totalCorrect>=30;}},
+  {id:'c100',    name:'成语宗师', icon:'宗', desc:'累计接对 100 个成语',  check:function(){return S.totalCorrect>=100;}},
+  {id:'story10', name:'典故通',   icon:'典', desc:'聆听 10 个成语故事',   check:function(){return S.storiesHeard>=10;}},
+  {id:'review10',name:'记忆大师', icon:'忆', desc:'复习正确 10 次',       check:function(){return S.reviewCorrect>=10;}},
+  {id:'hard',    name:'迎难而上', icon:'勇', desc:'困难难度完成一轮',     check:function(){return S.hardCleared;}},
+  {id:'perfect', name:'一气呵成', icon:'成', desc:'单局连对 15 个无失误', check:function(){return S.perfectRound>=15;}}
+];
+
+/* ============ 存档 ============ */
+const SAVE_KEY='idiomChain_save_v6';
+const DAY=86400000;
+const INTERVALS=[1,2,4,7,15,21]; // 21天记忆曲线间隔（天）
+
+let S={
+  totalCorrect:0, bestScore:0, bestCombo:0, storiesHeard:0,
+  reviewCorrect:0, games:0, hardCleared:false, perfectRound:0,
+  medals:[], notes:{}, soundOn:true, voiceOn:true
+};
+function loadSave(){
+  try{
+    const raw=localStorage.getItem(SAVE_KEY);
+    if(raw){const o=JSON.parse(raw);Object.keys(S).forEach(function(k){if(o[k]!==undefined)S[k]=o[k];});}
+  }catch(e){}
+}
+function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(S));}catch(e){}}
+
+/* ============ 游戏状态 ============ */
+const DIFF={
+  easy:  {name:'初识', hint:99, time:0,  score:1},
+  normal:{name:'进阶', hint:3,  time:60, score:2},
+  hard:  {name:'挑战', hint:0,  time:30, score:3}
+};
+let G={diff:'normal',score:0,combo:0,maxCombo:0,roundCorrect:0,roundMistakes:0,
+       chain:[],current:null,hints:0,timer:null,timeLeft:0,running:false,round:1,isReview:false};
+
+/* ============ DOM ============ */
+function $(id){return document.getElementById(id);}
+function showScreen(id){
+  ['start','game'].forEach(function(s){$(s).classList.toggle('show',s===id);});
+}
+
+/* ============ 音效 ============ */
+let audioCtx=null;
+function tone(freq,dur,type,vol){
+  if(!S.soundOn)return;
+  try{
+    if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    const osc=audioCtx.createOscillator(),g=audioCtx.createGain();
+    osc.type=type||'sine';osc.frequency.value=freq;
+    g.gain.setValueAtTime(vol||0.18,audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+(dur||0.25));
+    osc.connect(g);g.connect(audioCtx.destination);
+    osc.start();osc.stop(audioCtx.currentTime+(dur||0.25));
+  }catch(e){}
+}
+function sfxSuccess(){tone(660,.14,'sine',.16);setTimeout(function(){tone(880,.22,'sine',.14);},110);}
+function sfxFail(){tone(180,.32,'sawtooth',.13);}
+function sfxMedal(){tone(523,.12,'triangle',.15);setTimeout(function(){tone(659,.12,'triangle',.15);},100);setTimeout(function(){tone(784,.3,'triangle',.15);},200);}
+
+/* ============ 粒子背景 ============ */
+const bg=$('bg'),ctx=bg.getContext('2d');
+let parts=[];
+function resizeBg(){
+  bg.width=window.innerWidth;bg.height=window.innerHeight;
+}
+window.addEventListener('resize',resizeBg);resizeBg();
+for(let i=0;i<55;i++){
+  parts.push({x:Math.random()*bg.width,y:Math.random()*bg.height,
+    r:Math.random()*1.8+.5,s:Math.random()*.35+.08,
+    drift:Math.random()*Math.PI*2,alpha:Math.random()*.45+.12});
+}
+function drawBg(){
+  ctx.clearRect(0,0,bg.width,bg.height);
+  parts.forEach(function(p){
+    p.y+=p.s;p.drift+=.006;p.x+=Math.sin(p.drift)*.25;
+    if(p.y>bg.height+5){p.y=-5;p.x=Math.random()*bg.width;}
+    ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    ctx.fillStyle='rgba(217,180,91,'+p.alpha+')';ctx.fill();
+  });
+  requestAnimationFrame(drawBg);
+}
+drawBg();
+
+function burst(x,y,color,count){
+  for(let i=0;i<(count||28);i++){
+    const a=Math.random()*Math.PI*2,sp=Math.random()*4+1.5;
+    const el=document.createElement('div');
+    el.style.cssText='position:fixed;z-index:50;width:'+(Math.random()*7+3)+'px;height:'+(Math.random()*7+3)+'px;border-radius:50%;background:'+color+';left:'+x+'px;top:'+y+'px;pointer-events:none;box-shadow:0 0 10px '+color+';transition:transform .9s cubic-bezier(.1,.7,.3,1),opacity .9s';
+    document.body.appendChild(el);
+    (function(e){
+      requestAnimationFrame(function(){
+        e.style.transform='translate('+Math.cos(a)*sp*38+'px,'+(Math.sin(a)*sp*38+40)+'px) scale(.2)';
+        e.style.opacity='0';
+      });
+      setTimeout(function(){e.remove();},950);
+    })(el);
+  }
+}
+
+/* ============ 语音：出题播报 / 反馈 / 语音接龙 ============ */
+let recognition=null, listening=false;
+function zhVoice(){
+  if(!('speechSynthesis' in window))return null;
+  const vs=window.speechSynthesis.getVoices()||[];
+  return vs.find(function(v){return /zh[-_]?CN/i.test(v.lang);})||
+         vs.find(function(v){return /^zh/i.test(v.lang);})||null;
+}
+/* 独立播报：不占用故事朗读按钮，不改变其状态 */
+function voiceSay(text,onend){
+  if(!S.voiceOn)return;
+  if(!('speechSynthesis' in window))return;
+  try{
+    window.speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text);
+    u.lang='zh-CN';u.rate=.95;u.pitch=1;
+    const v=zhVoice();if(v)u.voice=v;
+    if(onend)u.onend=onend;
+    window.speechSynthesis.speak(u);
+  }catch(e){}
+}
+function announceQuestion(){
+  const w=G.current?G.current.word:'';
+  if(!w)return;
+  voiceSay(w);
+}
+function feedbackVoice(text){voiceSay(text);}
+
+function srSupported(){
+  return !!(window.SpeechRecognition||window.webkitSpeechRecognition);
+}
+function stopListening(){
+  listening=false;
+  $('btnMic').classList.remove('listening');
+  $('btnMic').textContent='🎤';
+  if(recognition){try{recognition.stop();}catch(e){}}
+}
+function startListening(){
+  if(!G.running)return;
+  if(!S.voiceOn){toast('请先开启语音');return;}
+  if(!srSupported()){toast('当前浏览器不支持语音识别，请用 Chrome 或 Edge 浏览器');return;}
+  if(listening){stopListening();return;}
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  try{
+    recognition=new SR();
+    recognition.lang='zh-CN';
+    recognition.continuous=false;
+    recognition.interimResults=false;
+    recognition.maxAlternatives=3;
+    listening=true;
+    $('btnMic').classList.add('listening');
+    $('btnMic').textContent='👂';
+    setFeedback('正在聆听，请说出四字成语…','ok');
+    recognition.onresult=function(e){
+      let raw='';
+      const res=e.results[0];
+      for(let i=0;i<res.length;i++){
+        const t=(res[i].transcript||'').replace(/[^\u4e00-\u9fa5]/g,'');
+        if(t.length>=4){raw=t.slice(-4);break;}
+        if(t.length>raw.length)raw=t;
+      }
+      stopListening();
+      if(raw.length<4){feedbackVoice('没听清，请再说一遍');setFeedback('没听清，请再说一遍','err');return;}
+      $('answer').value=raw;
+      submit();
+    };
+    recognition.onerror=function(e){
+      stopListening();
+      if(e.error==='no-speech'){feedbackVoice('没有听到声音，请再说一遍');setFeedback('没有听到声音','err');}
+      else if(e.error==='not-allowed'){toast('麦克风权限被拒绝，请在浏览器设置里允许');}
+      else if(e.error!=='aborted'){toast('语音识别出错：'+e.error);}
+    };
+    recognition.onend=function(){
+      if(listening){listening=false;$('btnMic').classList.remove('listening');$('btnMic').textContent='🎤';}
+    };
+    recognition.start();
+  }catch(err){stopListening();toast('无法启动语音识别');}
+}
+
+/* ============ 故事朗读 ============ */
+let currentStory=null,rate=.9;
+function speak(text){
+  if(!('speechSynthesis' in window)){toast('当前浏览器不支持语音朗读');return;}
+  window.speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);
+  u.lang='zh-CN';u.rate=rate;u.pitch=1;
+  const vs=window.speechSynthesis.getVoices();
+  const zh=vs.find(function(v){return /zh[-_]?CN/i.test(v.lang);})||vs.find(function(v){return /^zh/i.test(v.lang);});
+  if(zh)u.voice=zh;
+  u.onend=function(){$('btnSpeak').classList.remove('speaking');$('btnSpeak').textContent='朗读故事';};
+  u.onerror=function(){$('btnSpeak').classList.remove('speaking');$('btnSpeak').textContent='朗读故事';};
+  window.speechSynthesis.speak(u);
+  $('btnSpeak').classList.add('speaking');$('btnSpeak').textContent='停止朗读';
+}
+function stopSpeak(){window.speechSynthesis.cancel();$('btnSpeak').classList.remove('speaking');$('btnSpeak').textContent='朗读故事';}
+
+function openStory(d){
+  if(!d)return;
+  currentStory=d;
+  $('dWord').textContent=d.word;
+  $('dPy').textContent=d.py;
+  $('dMeaning').textContent=d.meaning;
+  $('dStory').textContent=d.story;
+  $('dSource').textContent='—— '+d.source;
+  $('drawer').classList.add('show');$('drawerMask').classList.add('show');
+  S.storiesHeard++;
+  addNote(d.word,false,'讲解');
+  renderSidebar();
+  setFeedback('「'+d.word+'」已记入备忘录，将按记忆曲线重复出现','ok');
+  save();checkMedals();
+}
+function closeStory(){stopSpeak();$('drawer').classList.remove('show');$('drawerMask').classList.remove('show');}
+
+/* ============ 21天记忆曲线 ============ */
+function dueNotes(){
+  const now=Date.now();
+  return Object.keys(S.notes).filter(function(w){return S.notes[w].next<=now && S.notes[w].stage<INTERVALS.length;});
+}
+function addNote(word,correct,from){
+  const now=Date.now(),n=S.notes[word];
+  if(correct){
+    if(!n)return;
+    n.stage=Math.min(n.stage+1,INTERVALS.length);
+    n.right=(n.right||0)+1;
+    n.last=now;
+    n.next=now+INTERVALS[Math.min(n.stage,INTERVALS.length-1)]*DAY;
+    if(n.stage>=INTERVALS.length){n.mastered=true;}
+    S.reviewCorrect++;
+  }else{
+    if(!n)S.notes[word]={stage:0,wrong:1,right:0,last:now,next:now+DAY,mastered:false,from:from||'未掌握'};
+    else{n.stage=0;n.wrong=(n.wrong||0)+1;n.last=now;n.next=now+DAY;n.mastered=false;if(from)n.from=from;}
+  }
+  save();
+}
+
+/* ============ 出题 ============ */
+function pickStart(){
+  const due=dueNotes();
+  if(due.length && Math.random()<.42){
+    const w=due[Math.floor(Math.random()*due.length)];
+    if(BY_WORD.has(w)){G.isReview=true;return BY_WORD.get(w);}
+  }
+  G.isReview=false;
+  return IDIOMS[Math.floor(Math.random()*IDIOMS.length)];
+}
+function candidates(cur){
+  if(!cur)return [];
+  let lp=cur.lp;
+  if(!lp) lp=CHAR_PY[cur.word[cur.word.length-1]]||null;
+  return (BY_FP.get(lp)||[]).filter(function(d){return G.chain.indexOf(d.word)<0;});
+}
+function startRound(first){
+  G.current=first;
+  G.chain=[first.word];
+  renderChain();renderCurrent();
+  resetTimer();
+  $('feedback').textContent='';
+  $('feedback').className='feedback';
+  $('answer').value='';
+  $('answer').focus();
+  announceQuestion();
+}
+function newGame(){
+  G.score=0;G.combo=0;G.maxCombo=0;G.roundCorrect=0;G.roundMistakes=0;
+  G.round=1;G.running=true;G.diff=$('difficulty').querySelector('.active').dataset.diff;
+  G.hints=DIFF[G.diff].hint;
+  $('hudScore').textContent='0';$('hudCombo').textContent='0';$('hudRound').textContent='0';
+  $('diffTag').textContent=DIFF[G.diff].name;
+  $('hintCount').textContent=G.hints==99?'∞':G.hints;
+  $('roundTag').textContent='第 1 轮';
+  $('timerBox').style.display=G.diff==='easy'?'none':'';
+  showScreen('game');
+  renderSidebar();
+  startRound(pickStart());
+}
+
+/* ============ 计时 ============ */
+function resetTimer(){
+  clearInterval(G.timer);
+  if(!DIFF[G.diff].time)return;
+  G.timeLeft=DIFF[G.diff].time;
+  updateTimer();
+  G.timer=setInterval(function(){
+    if(!G.running)return;
+    G.timeLeft--;
+    updateTimer();
+    if(G.timeLeft<=0){
+      clearInterval(G.timer);
+      onFail('timeout');
+    }
+  },1000);
+}
+function updateTimer(){
+  $('hudTimer').textContent=DIFF[G.diff].time?G.timeLeft+'s':'∞';
+  $('timerBox').classList.toggle('urgent',G.timeLeft<=10 && DIFF[G.diff].time>0);
+}
+function bump(id){const e=$(id);e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump');}
+
+/* ============ 接龙判定 ============ */
+function submit(){
+  if(!G.running)return;
+  const val=$('answer').value.trim().replace(/\s/g,'');
+  if(!val){setFeedback('请先写下你的成语','err');shakeInput();return;}
+  if(G.chain.indexOf(val)>=0){setFeedback('这个成语已经出现过啦，换一个','err');shakeInput();return;}
+  const d=resolveAnswer(val,G.current);
+  if(!d){
+    const inLib=BY_WORD.has(val);
+    setFeedback(inLib?'要以「'+G.current.word[G.current.word.length-1]+'」音开头哦':'「'+val+'」接不上，换个以「'+G.current.word[G.current.word.length-1]+'」音开头的成语试试','err');
+    shakeInput();onFail(val);return;
+  }
+  onSuccess(d);
+}
+function onSuccess(d){
+  const rect=$('promptChar').getBoundingClientRect();
+  burst(rect.left+rect.width/2,rect.top+rect.height/2,'#f2d98f',34);
+  sfxSuccess();
+  G.combo++;G.maxCombo=Math.max(G.maxCombo,G.combo);
+  G.roundCorrect++;S.totalCorrect++;
+  const gain=Math.round((10+G.combo*3)*DIFF[G.diff].score);
+  G.score+=gain;
+  $('hudScore').textContent=G.score;bump('hudScore');
+  $('hudCombo').textContent=G.combo;bump('hudCombo');
+  $('hudRound').textContent=G.roundCorrect;bump('hudRound');
+  G.chain.push(d.word);G.current=d;
+  renderChain();renderCurrent();
+  setFeedback('接得好！+'+gain+' 分'+(G.combo>=3?' · '+G.combo+' 连击':''),'ok');
+  feedbackVoice(d.word);
+  if(G.isReview){addNote(d.word,true);G.isReview=false;}
+  const next=candidates(d);
+  if(!next.length){
+    setTimeout(function(){
+      const bonus=Math.round(60*DIFF[G.diff].score);
+      G.score+=bonus;$('hudScore').textContent=G.score;
+      if(G.diff==='hard')S.hardCleared=true;
+      burst(window.innerWidth/2,window.innerHeight/2,'#5fa08c',60);
+      toast('接龙圆满 · 通关奖励 +'+bonus);
+      nextRound();
+    },900);
+  }else{
+    resetTimer();
+  }
+  save();checkMedals();renderSidebar();
+  $('answer').value='';$('answer').focus();
+}
+function onFail(reason){
+  G.combo=0;G.roundMistakes++;
+  $('hudCombo').textContent='0';
+  sfxFail();shakeInput();
+  const wrong=typeof reason==='string'&&reason!=='timeout'?reason:null;
+  if(wrong&&BY_WORD.has(wrong))addNote(wrong,false,'答错');
+  else if(G.current)addNote(G.current.word,false,'答错');
+  setFeedback(reason==='timeout'?'时间到！已记入备忘录':'已记入备忘录，21天后还会再来提醒你','err');
+  feedbackVoice(reason==='timeout'?'时间到，不对哦，再想想':'不对哦，再想想');
+  renderSidebar();save();
+  if(reason==='timeout'){
+    setTimeout(function(){toast('古语云：温故而知新。错的成语会按 1·2·4·7·15·21 天重复出现');nextRound();},750);
+  }
+}
+function nextRound(){
+  G.round++;
+  $('roundTag').textContent='第 '+G.round+' 轮';
+  if(G.roundCorrect>=15 && G.roundMistakes===0)S.perfectRound=Math.max(S.perfectRound,15);
+  startRound(pickStart());
+}
+function shakeInput(){const el=$('answer');el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');}
+function setFeedback(txt,type){
+  const el=$('feedback');el.textContent=txt;el.className='feedback pop'+(type==='err'?' err':'');
+}
+function hint(){
+  if(G.hints<=0 && G.hints!==99){toast('本难度没有提示');return;}
+  const c=candidates(G.current);
+  if(!c.length){toast('已无成语可接，即将通关');return;}
+  const d=c[Math.floor(Math.random()*c.length)];
+  if(G.hints!==99){
+    G.hints--;$('hintCount').textContent=G.hints;
+    G.score=Math.max(0,G.score-DIFF[G.diff].score);
+    $('hudScore').textContent=G.score;
+  }
+  $('answer').value=d.word;$('answer').focus();
+  setFeedback('提示答案：'+d.word+(G.hints===99?'':'（-'+(DIFF[G.diff].score)+' 分）')+' · 已将「'+d.word+'」记入备忘录','ok');
+  feedbackVoice(d.word);
+  addNote(d.word,false,'提示');
+  renderSidebar();
+}
+
+/* ============ 渲染 ============ */
+function renderChain(){
+  const el=$('chain');
+  if(!G.chain.length){el.innerHTML='<div class="chain-empty">长卷舒展，待你落下第一笔……</div>';return;}
+  const list=G.chain.slice(-6);
+  el.innerHTML=list.map(function(w,i){
+    const cls='chain-node'+(i===list.length-1?' latest':'')+(S.notes[w]&&S.notes[w].stage<INTERVALS.length?' review':'');
+    return (i?'<span class="chain-arrow">→</span>':'')+'<span class="'+cls+'">'+w+'</span>';
+  }).join('');
+  el.scrollLeft=el.scrollWidth;
+}
+function renderCurrent(){
+  const d=G.current;if(!d)return;
+  $('promptChar').textContent=d.word[d.word.length-1];
+  $('promptHint').textContent='接出以「'+d.word[d.word.length-1]+'」音开头的成语';
+  $('ccWord').textContent=d.word;
+  $('ccPy').textContent=d.py;
+  $('ccMeaning').textContent=d.meaning;
+}
+function renderSidebar(){
+  const tab=document.querySelector('.tab.active').dataset.tab;
+  const box=$('tabContent');
+  if(tab==='medals'){
+    box.innerHTML='<div class="medal-grid">'+MEDALS.map(function(m){
+      const got=S.medals.indexOf(m.id)>=0;
+      return '<div class="medal'+(got?' got':'')+'"><div class="medal-badge">'+m.icon+'</div><b>'+m.name+'</b><small>'+m.desc+'</small></div>';
+    }).join('')+'</div>';
+  }else if(tab==='notes'){
+    const words=Object.keys(S.notes);
+    if(!words.length){box.innerHTML='<div class="empty-note">尚无错题记录<br>每一次失误，都会成为记忆的起点</div>';return;}
+    const now=Date.now();
+    words.sort(function(a,b){return S.notes[a].next-S.notes[b].next;});
+    box.innerHTML=words.map(function(w){
+      const n=S.notes[w],days=Math.ceil((n.next-now)/DAY);
+      const due=n.next<=now&&n.stage<INTERVALS.length;
+      const label=n.mastered?'已掌握':(due?'待复习':(days<=0?'今日':'第 '+days+' 天'));
+      const pct=Math.min(100,Math.round((n.stage/INTERVALS.length)*100));
+      return '<div class="note-item'+(due?' due':'')+'">'+
+        '<div class="note-top"><b>'+w+'</b><span class="note-stage">'+label+'</span></div>'+
+        '<div class="note-meta">来源：'+(n.from||'未掌握')+' · 记忆阶段 '+n.stage+'/6 · 需巩固 '+(n.wrong||0)+' 次 · 复习正确 '+(n.right||0)+' 次<br>'+
+        '下次复习：'+new Date(n.next).toLocaleDateString('zh-CN')+'</div>'+
+        '<div class="note-bar"><i style="width:'+pct+'%"></i></div></div>';
+    }).join('')+
+    '<div class="stat-tip">答错、使用提示、点开讲解的成语都会记入备忘录，并按 1 → 2 → 4 → 7 → 15 → 21 天的间隔重复出现。答对一次进入下一阶段，答错则从第一天重新开始。</div>';
+  }else{
+    const rate=S.totalCorrect+S.games?Math.round(S.totalCorrect/(S.totalCorrect+(S.games||1))*100):0;
+    box.innerHTML=
+      '<div class="stat-row"><span>累计接对</span><b>'+S.totalCorrect+'</b></div>'+
+      '<div class="stat-row"><span>历史最高分</span><b>'+S.bestScore+'</b></div>'+
+      '<div class="stat-row"><span>最高连击</span><b>'+S.bestCombo+'</b></div>'+
+      '<div class="stat-row"><span>故事聆听</span><b>'+S.storiesHeard+'</b></div>'+
+      '<div class="stat-row"><span>复习正确</span><b>'+S.reviewCorrect+'</b></div>'+
+      '<div class="stat-row"><span>待复习成语</span><b>'+dueNotes().length+'</b></div>'+
+      '<div class="stat-row"><span>已获勋章</span><b>'+S.medals.length+'/'+MEDALS.length+'</b></div>'+
+      '<div class="stat-tip">答错、使用提示、点开讲解的成语会自动进入备忘录，并按 21 天记忆曲线反复出现。答对后间隔逐次拉长，答错则回到起点重新巩固。</div>';
+  }
+}
+function checkMedals(){
+  let got=null;
+  MEDALS.forEach(function(m){
+    if(S.medals.indexOf(m.id)<0 && m.check()){
+      S.medals.push(m.id);got=m;sfxMedal();
+    }
+  });
+  if(got){
+    $('bpIcon').textContent=got.icon;
+    $('bpName').textContent='解锁勋章「'+got.name+'」';
+    $('bpDesc').textContent=got.desc;
+    $('badgePop').classList.add('show');
+    setTimeout(function(){$('badgePop').classList.remove('show');},3600);
+  }
+  save();
+}
+function toast(msg){
+  const el=$('toast');el.textContent=msg;el.classList.add('show');
+  clearTimeout(el._t);el._t=setTimeout(function(){el.classList.remove('show');},3200);
+}
+
+/* ============ 结束 ============ */
+function endGame(){
+  G.running=false;clearInterval(G.timer);stopSpeak();stopListening();
+  if(window.speechSynthesis)window.speechSynthesis.cancel();
+  S.games++;
+  if(G.score>S.bestScore)S.bestScore=G.score;
+  const before=S.medals.length;
+  if(G.roundCorrect>=15&&G.roundMistakes===0)S.perfectRound=Math.max(S.perfectRound,15);
+  checkMedals();
+  save();
+  $('rScore').textContent=G.score;
+  $('rCorrect').textContent=G.roundCorrect;
+  $('rCombo').textContent=G.maxCombo;
+  $('modalSub').textContent=G.roundCorrect>=15?'出口成章，满卷生辉':'书山有路，来日方长';
+  const gained=S.medals.slice(before);
+  $('newMedals').textContent=gained.length?'本局新得勋章：'+gained.map(function(id){
+    const m=MEDALS.find(function(x){return x.id===id;});return m?m.name:'';
+  }).join('、'):'再接再厉，下一局会有新的惊喜';
+  $('modalMask').classList.add('show');
+}
+function closeModal(){$('modalMask').classList.remove('show');}
+
+/* ============ 事件绑定 ============ */
+$('difficulty').addEventListener('click',function(e){
+  const card=e.target.closest('.diff-card');if(!card)return;
+  this.querySelectorAll('.diff-card').forEach(function(c){c.classList.remove('active');});
+  card.classList.add('active');
+});
+$('btnStart').addEventListener('click',newGame);
+$('btnSubmit').addEventListener('click',submit);
+$('answer').addEventListener('keydown',function(e){if(e.key==='Enter')submit();});
+$('btnHint').addEventListener('click',hint);
+$('btnMic').addEventListener('click',startListening);
+$('btnRepeat').addEventListener('click',function(){announceQuestion();});
+$('btnVoiceToggle').addEventListener('click',function(){
+  S.voiceOn=!S.voiceOn;save();
+  if(!S.voiceOn){stopListening();window.speechSynthesis&&window.speechSynthesis.cancel();}
+  updateVoiceToggle();
+  toast(S.voiceOn?'语音已开启：出题与反馈会朗读':'语音已关闭');
+});
+$('btnStory').addEventListener('click',function(){openStory(G.current);});
+$('btnStory2').addEventListener('click',function(){openStory(G.current);});
+$('btnSkip').addEventListener('click',function(){
+  if(!G.running)return;
+  if(G.current)addNote(G.current.word,false,'换题');
+  toast('已换一题');nextRound();
+});
+$('btnHome').addEventListener('click',function(){
+  if(G.running&&(G.roundCorrect>0)){endGame();}
+  else{showScreen('start');updateStartStats();}
+});
+$('btnSound').addEventListener('click',function(){
+  S.soundOn=!S.soundOn;save();
+  $('btnSound').textContent=S.soundOn?'♪':'×';
+  toast(S.soundOn?'音效已开启':'音效已关闭');
+});
+document.querySelectorAll('.tab').forEach(function(t){
+  t.addEventListener('click',function(){
+    document.querySelectorAll('.tab').forEach(function(x){x.classList.remove('active');});
+    t.classList.add('active');renderSidebar();
+  });
+});
+$('drawerClose').addEventListener('click',closeStory);
+$('drawerMask').addEventListener('click',closeStory);
+$('btnSpeak').addEventListener('click',function(){
+  if(window.speechSynthesis&&window.speechSynthesis.speaking){stopSpeak();}
+  else if(currentStory){speak(currentStory.word+'。'+currentStory.meaning+'。'+currentStory.story);}
+});
+$('rateDown').addEventListener('click',function(){rate=Math.max(.5,rate-.1);$('rateVal').textContent=rate.toFixed(1);});
+$('rateUp').addEventListener('click',function(){rate=Math.min(1.4,rate+.1);$('rateVal').textContent=rate.toFixed(1);});
+$('btnAgain').addEventListener('click',function(){closeModal();newGame();});
+$('btnBackHome').addEventListener('click',function(){closeModal();showScreen('start');updateStartStats();});
+window.addEventListener('keydown',function(e){
+  if(e.key==='Escape'){closeStory();closeModal();}
+});
+
+function updateVoiceToggle(){
+  const b=$('btnVoiceToggle');
+  b.textContent=S.voiceOn?'🔊 语音开':'🔇 语音关';
+  b.classList.toggle('off',!S.voiceOn);
+}
+function updateStartStats(){
+  $('startStats').innerHTML='累计接对 <b>'+S.totalCorrect+'</b> 个成语 &nbsp;·&nbsp; 故事聆听 <b>'+S.storiesHeard+'</b> 次 &nbsp;·&nbsp; 勋章 <b>'+S.medals.length+'/'+MEDALS.length+'</b> &nbsp;·&nbsp; 待复习 <b>'+dueNotes().length+'</b> 条';
+  $('btnSound').textContent=S.soundOn?'♪':'×';
+  updateVoiceToggle();
+}
+
+/* ============ 启动 ============ */
+loadSave();
+updateStartStats();
+if(window.speechSynthesis)window.speechSynthesis.onvoiceschanged=function(){};
+</script>
+</body>
+</html>
